@@ -1,0 +1,28 @@
+@model FooterModel
+@using Nop.Core
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+}
+<footer class="footer yt-footer">
+    <div class="yt-container yt-footer__top">
+        <div class="yt-footer__brand">
+            <a class="yt-footer__logo" href="@Url.Content("~/")" aria-label="Yumtrip"><img src="~/Themes/Yumtrip/Content/images/yumtrip-mark.svg?v=2" width="36" height="36" alt="" /><span dir="ltr">yumtrip</span></a>
+            <p>@L("A world of snacks. A little everyday adventure. Find the flavours that make your day.", "عالم من السناكات، ومغامرة صغيرة بكل يوم. اكتشف النكهات اللي بتحلّي يومك.")</p>
+            <a class="yt-footer__contact" href="@Url.Content("~/contactus")">@L("Say hello", "احكي معنا")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </div>
+        <nav aria-labelledby="yt-footer-shop"><h2 id="yt-footer-shop">@L("Find your flavour", "لاقِ نكهتك")</h2><a href="@Url.Content("~/asian-snacks")">@L("Asian snacks", "سناكات آسيوية")</a><a href="@Url.Content("~/american-snacks")">@L("American snacks", "سناكات أمريكية")</a><a href="@Url.Content("~/european-snacks")">@L("European snacks", "سناكات أوروبية")</a><a href="@Url.Content("~/arabic-snacks")">@L("Arabic snacks", "سناكات عربية")</a><a href="@Url.RouteUrl("NewProducts")">@L("New arrivals", "وصل حديثًا")</a></nav>
+        <nav aria-labelledby="yt-footer-help"><h2 id="yt-footer-help">@L("A little help", "بدك مساعدة؟")</h2><a href="@Url.Content("~/about-us")">@L("Our story", "حكايتنا")</a><a href="@Url.Content("~/shipping-returns")">@L("Delivery & returns", "التوصيل والإرجاع")</a><a href="@Url.Content("~/#yt-faq")">@L("Common questions", "أسئلة شائعة")</a><a href="@Url.Content("~/contactus")">@L("Contact us", "تواصل معنا")</a></nav>
+        <nav aria-labelledby="yt-footer-account"><h2 id="yt-footer-account">@L("Your Yumtrip", "حسابك على Yumtrip")</h2><a href="@Url.Content("~/customer/info")">@L("My account", "حسابي")</a><a href="@Url.Content("~/order/history")">@L("My orders", "طلباتي")</a><a href="@Url.Content("~/wishlist")">@L("Saved favourites", "المفضّلة")</a><a href="@Url.Content("~/cart")">@L("Shopping cart", "سلة التسوّق")</a></nav>
+    </div>
+    <div class="yt-container yt-footer__bottom">
+        <p>@L($"© {DateTime.Now.Year} Yumtrip. A good day starts with a good snack.", $"© {DateTime.Now.Year} Yumtrip. اليوم الحلو ببلّش بسناك حلو.")</p>
+        <div><a href="@Url.Content("~/privacy-notice")">@L("Privacy", "الخصوصية")</a><a href="@Url.Content("~/conditions-of-use")">@L("Terms", "الشروط")</a>
+        @if (!Model.HidePoweredByNopCommerce)
+        {
+            <span class="yt-footer__powered">Powered by <a href="https://www.nopcommerce.com/" target="_blank" rel="noopener">nopCommerce</a></span>
+        }
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>

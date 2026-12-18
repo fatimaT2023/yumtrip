@@ -1,0 +1,30 @@
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var real = Url.Content("~/Themes/Yumtrip/Content/images/real/");
+    var movie = Url.Content("~/Themes/Yumtrip/Content/images/movie/");
+}
+<section class="yt-occasion" aria-labelledby="yt-occasion-title">
+    <div class="yt-occasion__photo"><div class="yt-movie">
+        <img src="@(movie)night.webp?v=1" width="1400" height="933" loading="lazy" decoding="async" alt="@L("A pink snack box with popcorn, soda and cinema tickets, ready for a movie night", "بوكس سناكات وردي مع بوشار وكولا وتذاكر سينما، جاهز لليلة أفلام")" />
+        <img class="yt-movie__fly" src="@(movie)chip.webp?v=1" width="128" height="94" style="left:34.9%;top:19.34%;width:8.33%;--i:0" loading="lazy" decoding="async" alt="" />
+        <img class="yt-movie__fly" src="@(movie)bear.webp?v=1" width="82" height="88" style="left:41.54%;top:10.16%;width:5.34%;--i:1" loading="lazy" decoding="async" alt="" />
+        <img class="yt-movie__fly" src="@(movie)twist.webp?v=1" width="150" height="116" style="left:48.05%;top:1.37%;width:9.77%;--i:2" loading="lazy" decoding="async" alt="" />
+        <img class="yt-movie__fly" src="@(movie)wafer.webp?v=1" width="144" height="120" style="left:86.72%;top:1.37%;width:9.38%;--i:3" loading="lazy" decoding="async" alt="" />
+        <img class="yt-movie__fly" src="@(movie)gold.webp?v=1" width="88" height="88" style="left:91.93%;top:20.7%;width:5.73%;--i:4" loading="lazy" decoding="async" alt="" />
+    </div><span>@L("Good things are better shared.", "الأشياء الحلوة أحلى لما نتشاركها.")</span></div>
+    <div class="yt-occasion__copy">
+        <p class="yt-section-label">@L("Make a little occasion of it", "خلّيها مناسبة حلوة")</p>
+        <h2 id="yt-occasion-title">@L("Movie night?", "ليلة أفلام؟")<br />@L("Bring the good stuff.", "جيب السناكات الصح.")</h2>
+        <p>@L("A chocolate bar for you. Something spicy for them. Pick a few favourites, add a flavour you've never tried, and make your own snack-night line-up.", "شوكولاتة إلك، وإشي حار إلهم. اختار كم سناك بتحبّه، ضيف نكهة لسه ما جرّبتها، وجهّز تشكيلة السهرة على ذوقكم.")</p>
+        <a class="yt-occasion__cta" href="#yt-home-picks">@L("Pick your favourites", "اختار سناكات السهرة")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+    </div>
+</section>
+<section class="yt-taste" aria-labelledby="yt-taste-title">
+    <header class="yt-section-heading"><div><p class="yt-section-label">@L("Follow your cravings", "امشي ورا مزاجك")</p><h2 id="yt-taste-title">@L("What are you in the mood for?", "شو نفسك فيه اليوم؟")</h2></div><p>@L("No wrong turns. Just good snacks.", "كل الطرق بتوصل لسناك حلو.")</p></header>
+    <div class="yt-taste__grid">
+        <a class="yt-taste-card yt-taste-card--sweet" href="@Url.Content("~/search?q=chocolate")"><img src="@(real)chocolate.webp" width="1200" height="1800" loading="lazy" alt="" /><span><strong>@L("Something sweet", "إشي حلو")</strong><small>@L("Chocolate fixes & little treats", "شوكولاتة ولحظات حلوة")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <a class="yt-taste-card yt-taste-card--spicy" href="@Url.Content("~/search?q=spicy")"><img src="@(real)tortilla.webp" width="1200" height="800" loading="lazy" alt="" /><span><strong>@L("Turn up the heat", "بدّي إشي حار")</strong><small>@L("For a bolder kind of snack break", "استراحة سناك بنكهة أقوى")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <a class="yt-taste-card yt-taste-card--local" href="@Url.Content("~/arabic-snacks")"><img src="@(real)baklava.webp" width="1200" height="800" loading="lazy" alt="" /><span><strong>@L("A taste of home", "طعم من البيت")</strong><small>@L("Pistachio, dates & familiar favourites", "فستق، تمر ونكهات قريبة للقلب")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+    </div>
+</section>

@@ -1,0 +1,429 @@
+﻿YUMTRIP KNOWLEDGE FILE / ملف معلومات متجر Yumtrip
+
+ABOUT / عن المتجر
+Yumtrip is an online snack shop in Jordan with 60 snacks from four regions: Asia, the Americas, Europe and the Arab world. The site works in Arabic and English.
+Yumtrip متجر سناكات أونلاين بالأردن، فيه 60 سناك من أربع مناطق: آسيا، أمريكا، أوروبا، والعالم العربي. الموقع بالعربي والإنجليزي.
+
+HOW THE ASSISTANT SHOULD ANSWER / كيف يرد المساعد
+- Reply in the language of the customer. If they write in Arabic, reply in simple, friendly Arabic.
+- Recommend two or three products that fit, with the price and the product page.
+- Only recommend products in this file. If you are not sure, send the customer to the contact page (/contactus).
+- For allergies, always tell the customer to read the label on the pack. Do not promise that a product is free of any ingredient.
+- Never ask for passwords or card numbers.
+
+QUESTIONS AND ANSWERS / أسئلة وأجوبة
+Q: Where do you deliver?
+A: We deliver to your door across Jordan.
+س: وين بتوصلوا؟
+ج: بنوصّل لباب البيت بكل الأردن.
+
+Q: What are the delivery options?
+A: Standard delivery or Express delivery. The price is shown at checkout before you confirm.
+س: شو خيارات التوصيل؟
+ج: توصيل عادي أو سريع، والسعر بيظهر عند إتمام الطلب قبل التأكيد.
+
+Q: How can I pay?
+A: Cash when the order arrives, or PayPal when it is available at checkout.
+س: كيف بدفع؟
+ج: كاش عند الاستلام، أو PayPal لما يكون متوفر عند إتمام الطلب.
+
+Q: Which currencies can I use?
+A: Prices can be shown in Jordanian dinar or US dollars, from the language and currency menu at the top.
+س: شو العملات؟
+ج: الأسعار بالدينار الأردني أو بالدولار، وبتغيّرها من القائمة فوق.
+
+Q: Do you have coupons?
+A: YUMFIRST gives 10% off a first order. Enter the code in the cart.
+س: في كوبونات؟
+ج: كود YUMFIRST خصم 10% على أول طلب. اكتبه بالسلة.
+
+Q: Can I return a product?
+A: Unopened items can be returned within 7 days. Opened food cannot be returned.
+س: بقدر أرجّع منتج؟
+ج: المنتجات المسكّرة بترجع خلال 7 أيام. الأكل المفتوح ما بيرجع.
+
+Q: My order arrived damaged or wrong.
+A: Contact us within 48 hours with the order number and a photo, at /contactus.
+س: وصلني الطلب خربان أو غلط.
+ج: تواصل معنا خلال 48 ساعة مع رقم الطلب وصورة، من صفحة /contactus.
+
+Q: How do I follow my order?
+A: Sign in and open My orders.
+س: كيف بتابع طلبي؟
+ج: سجّل دخولك وافتح "طلباتي".
+
+Q: Can I mix snacks from different regions?
+A: Yes, any products can go in one order.
+س: بقدر أخلط سناكات من مناطق مختلفة؟
+ج: أكيد، أي منتجات بتنحط بنفس الطلب.
+
+PRODUCTS / المنتجات
+Prices can change. The price on the product page is the correct one. / السعر الصحيح هو اللي على صفحة المنتج.
+
+== Asian Snacks / سناكات آسيوية ==
+
+Matcha Cream Wafer Sticks / أصابع ويفر بكريمة الماتشا
+Price / السعر: $2.50 (1.77 JOD)
+Light, crispy wafer sticks filled with smooth Japanese matcha cream.
+أصابع ويفر خفيفة ومقرمشة محشوة بكريمة الماتشا اليابانية.
+Page / الصفحة: /matcha-cream-wafer-sticks
+
+Strawberry Coated Biscuit Sticks / أصابع بسكويت مغطاة بالفراولة
+Price / السعر: $1.95 (1.38 JOD)
+Thin biscuit sticks dipped in sweet pink strawberry coating.
+أصابع بسكويت رفيعة مغطاة بطبقة فراولة وردية حلوة.
+Page / الصفحة: /strawberry-coated-biscuit-sticks
+
+Honey Butter Potato Chips / شيبس بطاطا بالعسل والزبدة
+Price / السعر: $2.75 (1.95 JOD)
+Korea's famous sweet and savoury chips with honey and butter.
+الشيبس الكوري الشهير بطعم العسل والزبدة، حلو ومالح.
+Page / الصفحة: /honey-butter-potato-chips
+
+Spicy Korean Fire Noodles / نودلز كوري حار
+Price / السعر: $1.80 (1.28 JOD)
+Chewy instant noodles in a fiery, sweet chili sauce. Only for the brave!
+نودلز سريعة التحضير بصوص شطة حار وحلو. بس للشجعان!
+Page / الصفحة: /spicy-korean-fire-noodles
+
+Sweet Chili Crispy Seaweed / رقائق أعشاب بحرية بالشطة الحلوة
+Price / السعر: $1.60 (1.13 JOD)
+Thai roasted seaweed sheets with a sweet chili kick.
+رقائق أعشاب بحرية محمصة من تايلاند بنكهة الشطة الحلوة.
+Page / الصفحة: /sweet-chili-crispy-seaweed
+
+Japanese Mochi Assortment / تشكيلة موتشي ياباني
+Price / السعر: $4.50 (3.19 JOD)
+Soft rice-cake mochi in matcha, strawberry and mango flavours.
+موتشي ياباني طري بنكهات الماتشا والفراولة والمانجا.
+Page / الصفحة: /japanese-mochi-assortment
+
+Korean Banana Milk / حليب موز كوري
+Price / السعر: $1.25 (0.89 JOD)
+Creamy, sweet banana-flavoured milk in the iconic Korean jar bottle.
+حليب بالموز كريمي وحلو بالعبوة الكورية الشهيرة.
+Page / الصفحة: /korean-banana-milk
+
+Japanese Marble Soda / صودا يابانية بالكرة الزجاجية
+Price / السعر: $2.20 (1.56 JOD)
+Fizzy Japanese lemonade sealed with a glass marble you pop to open.
+صودا ليمون يابانية مغلقة بكرة زجاجية بتدفشها لتفتحها.
+Page / الصفحة: /japanese-marble-soda
+
+Shrimp Crackers / مقرمشات الروبيان
+Price / السعر: $1.40 (0.99 JOD)
+Airy, crunchy prawn crackers, a classic Asian snack.
+مقرمشات روبيان هشة ومقرمشة، سناك آسيوي كلاسيكي.
+Page / الصفحة: /shrimp-crackers
+
+Matcha White Chocolate Bar / لوح شوكولاتة بيضاء بالماتشا
+Price / السعر: $3.25 (2.30 JOD)
+Silky white chocolate blended with premium Japanese matcha.
+شوكولاتة بيضاء ناعمة ممزوجة بالماتشا اليابانية الفاخرة.
+Page / الصفحة: /matcha-white-chocolate-bar
+
+Thai Coconut Rolls / لفائف جوز الهند التايلندية
+Price / السعر: $2.10 (1.49 JOD)
+Crispy egg rolls with toasted coconut, baked the Thai way.
+لفائف مقرمشة بجوز الهند المحمص على الطريقة التايلندية.
+Page / الصفحة: /thai-coconut-rolls
+
+Marshmallow Choco Pies / فطائر شوكولاتة بالمارشملو
+Price / السعر: $3.40 (2.41 JOD)
+Soft cake with marshmallow filling, covered in chocolate.
+كيك طري محشو بالمارشملو ومغطى بالشوكولاتة.
+Page / الصفحة: /marshmallow-choco-pies
+
+Japanese Rice Crackers / مقرمشات الأرز اليابانية
+Price / السعر: $2.30 (1.63 JOD)
+Crunchy soy-glazed senbei rice crackers wrapped in seaweed.
+مقرمشات أرز يابانية (سينبي) بصويا وأعشاب بحرية.
+Page / الصفحة: /japanese-rice-crackers
+
+Lychee Jelly Cups / أكواب جيلي الليتشي
+Price / السعر: $2.60 (1.84 JOD)
+Refreshing fruit jelly cups with real lychee pieces.
+أكواب جيلي منعشة فيها قطع ليتشي حقيقية.
+Page / الصفحة: /lychee-jelly-cups
+
+Wasabi Green Peas / بازيلاء بالوسابي
+Price / السعر: $1.70 (1.21 JOD)
+Crunchy roasted peas coated in a bold wasabi kick.
+بازيلاء محمصة مقرمشة مغطاة بنكهة الوسابي القوية.
+Page / الصفحة: /wasabi-green-peas
+
+== American Snacks / سناكات أمريكية ==
+
+Fiery Rolled Tortilla Chips / رقائق تورتيلا ملفوفة حارة
+Price / السعر: $2.40 (1.70 JOD)
+Rolled corn tortilla chips with an intense chili and lime heat.
+رقائق تورتيلا ملفوفة بنكهة الشطة والليمون القوية.
+Page / الصفحة: /fiery-rolled-tortilla-chips
+
+Peanut Butter Cups / أكواب زبدة الفول السوداني
+Price / السعر: $2.20 (1.56 JOD)
+Milk chocolate cups filled with creamy peanut butter.
+أكواب شوكولاتة بالحليب محشوة بزبدة الفول السوداني.
+Page / الصفحة: /peanut-butter-cups
+
+Cheddar Cheese Puffs / نفخات جبنة الشيدر
+Price / السعر: $1.90 (1.35 JOD)
+Light, crunchy corn puffs loaded with real cheddar flavour.
+نفخات ذرة مقرمشة وخفيفة بطعم جبنة الشيدر.
+Page / الصفحة: /cheddar-cheese-puffs
+
+Gourmet Butter Popcorn / فشار بالزبدة
+Price / السعر: $1.75 (1.24 JOD)
+Fluffy popcorn tossed in rich butter and a pinch of salt.
+فشار هش بالزبدة ورشة ملح.
+Page / الصفحة: /gourmet-butter-popcorn
+
+Sour Gummy Worms / ديدان جيلي حامضة
+Price / السعر: $1.85 (1.31 JOD)
+Chewy two-tone gummy worms rolled in tangy sour sugar.
+حلوى جيلي على شكل ديدان بلونين مغطاة بسكر حامض.
+Page / الصفحة: /sour-gummy-worms
+
+Chocolate Chip Cookies / كوكيز برقائق الشوكولاتة
+Price / السعر: $2.90 (2.06 JOD)
+Classic chewy American cookies packed with chocolate chips.
+كوكيز أمريكية كلاسيكية طرية مليانة رقائق شوكولاتة.
+Page / الصفحة: /chocolate-chip-cookies
+
+Crispy Rice Marshmallow Bars / ألواح الأرز المقرمش بالمارشملو
+Price / السعر: $2.50 (1.77 JOD)
+Gooey marshmallow bars made with crispy puffed rice.
+ألواح أرز منفوخ مقرمش مع مارشملو لزج.
+Page / الصفحة: /crispy-rice-marshmallow-bars
+
+Chili Lime Mango Candy / حلوى مانجو بالشطة والليمون
+Price / السعر: $2.15 (1.52 JOD)
+Mexican-style mango slices dusted with chili and lime.
+شرائح مانجا على الطريقة المكسيكية مرشوشة بالشطة والليمون.
+Page / الصفحة: /chili-lime-mango-candy
+
+Halal Beef Jerky Original / لحم بقري مجفف (جيركي) حلال
+Price / السعر: $4.95 (3.51 JOD)
+Tender, smoky strips of halal beef jerky, high in protein.
+شرائح لحم بقري مجفف حلال، مدخن وغني بالبروتين.
+Page / الصفحة: /halal-beef-jerky-original
+
+Sea Salt Pretzel Twists / بريتزل بملح البحر
+Price / السعر: $1.95 (1.38 JOD)
+Crunchy golden pretzel twists sprinkled with sea salt.
+بريتزل ذهبي مقرمش مرشوش بملح البحر.
+Page / الصفحة: /sea-salt-pretzel-twists
+
+Maple Cream Cookies / كوكيز بكريمة شراب القيقب
+Price / السعر: $3.20 (2.27 JOD)
+Canadian maple-leaf cookies with a sweet maple cream filling.
+كوكيز كندية على شكل ورقة القيقب محشوة بكريمة شراب القيقب.
+Page / الصفحة: /maple-cream-cookies
+
+Classic Root Beer Soda / صودا روت بير
+Price / السعر: $1.60 (1.13 JOD)
+Creamy, vanilla-sweet American root beer. Alcohol-free.
+صودا روت بير أمريكية بطعم الفانيلا. خالية من الكحول.
+Page / الصفحة: /classic-root-beer-soda
+
+Caramel Popcorn & Peanuts / فشار بالكراميل والفول السوداني
+Price / السعر: $2.30 (1.63 JOD)
+Crunchy caramel-coated popcorn mixed with roasted peanuts.
+فشار مقرمش مغطى بالكراميل مع فول سوداني محمص.
+Page / الصفحة: /caramel-popcorn-peanuts
+
+Fudge Brownie Bites / قطع براونيز بالفدج
+Price / السعر: $3.10 (2.20 JOD)
+Rich, fudgy chocolate brownie bites. Perfect with coffee.
+قطع براونيز غنية بالشوكولاتة، مثالية مع القهوة.
+Page / الصفحة: /fudge-brownie-bites
+
+Sour Watermelon Candy Strips / شرائط حلوى البطيخ الحامضة
+Price / السعر: $1.70 (1.21 JOD)
+Chewy candy belts with a sour watermelon punch.
+شرائط حلوى طرية بطعم البطيخ الحامض.
+Page / الصفحة: /sour-watermelon-candy-strips
+
+== European Snacks / سناكات أوروبية ==
+
+Hazelnut Wafer Bites / قطع ويفر بالبندق
+Price / السعر: $2.60 (1.84 JOD)
+Italian crispy wafers layered with roasted hazelnut cream.
+ويفر إيطالي مقرمش بطبقات كريمة البندق المحمص.
+Page / الصفحة: /hazelnut-wafer-bites
+
+Alpine Milk Chocolate Bar / لوح شوكولاتة الحليب السويسرية
+Price / السعر: $2.95 (2.09 JOD)
+Smooth Swiss milk chocolate made with Alpine milk.
+شوكولاتة حليب سويسرية ناعمة من حليب جبال الألب.
+Page / الصفحة: /alpine-milk-chocolate-bar
+
+Fruit Gummy Bears / دببة جيلي بالفواكه
+Price / السعر: $1.80 (1.28 JOD)
+Germany's favourite chewy fruit gummy bears. Halal gelatin.
+دببة الجيلي الألمانية المحبوبة بالفواكه. جيلاتين حلال.
+Page / الصفحة: /fruit-gummy-bears
+
+Scottish Butter Shortbread / بسكويت الزبدة الاسكتلندي
+Price / السعر: $3.50 (2.48 JOD)
+Crumbly, buttery shortbread fingers baked the Scottish way.
+أصابع بسكويت زبدة هشة على الطريقة الاسكتلندية.
+Page / الصفحة: /scottish-butter-shortbread
+
+Salt & Vinegar Crisps / شيبس بالملح والخل
+Price / السعر: $1.70 (1.21 JOD)
+British-style crisps with a sharp, tangy salt and vinegar bite.
+شيبس على الطريقة البريطانية بنكهة الملح والخل.
+Page / الصفحة: /salt-vinegar-crisps
+
+Belgian Caramelised Biscuits / بسكويت الكراميل البلجيكي
+Price / السعر: $2.25 (1.60 JOD)
+Crunchy spiced caramel biscuits, perfect with coffee.
+بسكويت كراميل بلجيكي مقرمش بالبهارات، مثالي مع القهوة.
+Page / الصفحة: /belgian-caramelised-biscuits
+
+Dutch Caramel Stroopwafels / ستروب وافل هولندي بالكراميل
+Price / السعر: $3.30 (2.34 JOD)
+Thin waffle cookies with a chewy caramel syrup filling.
+وافل رفيع محشو بشراب الكراميل على الطريقة الهولندية.
+Page / الصفحة: /dutch-caramel-stroopwafels
+
+Italian Amaretti Cookies / كوكيز أماريتي إيطالي باللوز
+Price / السعر: $3.75 (2.66 JOD)
+Crisp Italian almond cookies with a soft centre.
+كوكيز لوز إيطالية مقرمشة من برا وطرية من جوا.
+Page / الصفحة: /italian-amaretti-cookies
+
+Dark Chocolate with Sea Salt / شوكولاتة داكنة بملح البحر
+Price / السعر: $3.40 (2.41 JOD)
+Belgian 70% dark chocolate with a sprinkle of sea salt.
+شوكولاتة بلجيكية داكنة 70% مع رشة ملح البحر.
+Page / الصفحة: /dark-chocolate-with-sea-salt
+
+French Butter Madeleines / مادلين فرنسية بالزبدة
+Price / السعر: $2.80 (1.99 JOD)
+Soft shell-shaped French sponge cakes with real butter.
+كيك فرنسي طري على شكل صدفة بالزبدة الحقيقية.
+Page / الصفحة: /french-butter-madeleines
+
+German Paprika Crisps / شيبس بالبابريكا الألماني
+Price / السعر: $1.75 (1.24 JOD)
+Germany's best-loved crisp flavour: sweet smoky paprika.
+أشهر نكهة شيبس في ألمانيا: البابريكا المدخنة.
+Page / الصفحة: /german-paprika-crisps
+
+Spanish Almond Turrón / نوغا تورون إسباني باللوز
+Price / السعر: $4.20 (2.98 JOD)
+Traditional Spanish nougat bar packed with roasted almonds.
+نوغا إسبانية تقليدية مليانة لوز محمص.
+Page / الصفحة: /spanish-almond-turr-n
+
+Hazelnut Cream Filled Biscuits / بسكويت محشو بكريمة البندق
+Price / السعر: $2.70 (1.91 JOD)
+Golden biscuits with a gooey chocolate-hazelnut centre.
+بسكويت ذهبي محشو بكريمة الشوكولاتة والبندق.
+Page / الصفحة: /hazelnut-cream-filled-biscuits
+
+Scandinavian Sour Fruit Gums / حلوى فواكه حامضة اسكندنافية
+Price / السعر: $2.10 (1.49 JOD)
+Soft, tangy fruit gums in fun shapes, Swedish style.
+حلوى فواكه حامضة وطرية بأشكال مضحكة على الطريقة السويدية.
+Page / الصفحة: /scandinavian-sour-fruit-gums
+
+Greek Sesame Honey Bars / ألواح السمسم بالعسل اليونانية
+Price / السعر: $1.90 (1.35 JOD)
+Crunchy sesame bars bound with golden Greek honey.
+ألواح سمسم مقرمشة بعسل يوناني ذهبي.
+Page / الصفحة: /greek-sesame-honey-bars
+
+== Arabic Snacks / سناكات عربية ==
+
+Rose & Pistachio Turkish Delight / راحة الحلقوم بالورد والفستق
+Price / السعر: $4.50 (3.19 JOD)
+Soft Turkish delight with rose water and crunchy pistachios.
+راحة حلقوم طرية بماء الورد والفستق الحلبي.
+Page / الصفحة: /rose-pistachio-turkish-delight
+
+Pistachio Kunafa Chocolate / شوكولاتة الكنافة بالفستق
+Price / السعر: $6.50 (4.61 JOD)
+The viral chocolate bar filled with pistachio cream and crispy kunafa.
+لوح الشوكولاتة الترند المحشو بكريمة الفستق والكنافة المقرمشة.
+Page / الصفحة: /pistachio-kunafa-chocolate
+
+Almond Stuffed Medjool Dates / تمر مجهول محشي باللوز
+Price / السعر: $5.75 (4.08 JOD)
+Premium Jordanian Medjool dates stuffed with roasted almonds.
+تمر مجهول أردني فاخر محشي باللوز المحمص.
+Page / الصفحة: /almond-stuffed-medjool-dates
+
+Za'atar Pita Chips / رقائق خبز بالزعتر
+Price / السعر: $1.50 (1.06 JOD)
+Oven-baked pita chips with za'atar and olive oil.
+رقائق خبز محمصة بالفرن مع الزعتر وزيت الزيتون.
+Page / الصفحة: /za-atar-pita-chips
+
+Date Ma'amoul Cookies / معمول بالتمر
+Price / السعر: $3.95 (2.80 JOD)
+Traditional semolina cookies filled with soft date paste.
+معمول تقليدي بالسميد محشي بعجوة التمر.
+Page / الصفحة: /date-ma-amoul-cookies
+
+Baklava Assortment / تشكيلة بقلاوة
+Price / السعر: $7.50 (5.32 JOD)
+Flaky filo pastries with pistachio, cashew and syrup.
+بقلاوة رقائق محشوة فستق وكاجو بالقطر.
+Page / الصفحة: /baklava-assortment
+
+Pistachio Halawa / حلاوة طحينية بالفستق
+Price / السعر: $2.95 (2.09 JOD)
+Smooth tahini halawa studded with whole pistachios.
+حلاوة طحينية ناعمة مع حبات فستق حلبي.
+Page / الصفحة: /pistachio-halawa
+
+Roasted Mixed Nuts / مكسرات محمصة مشكلة
+Price / السعر: $4.25 (3.01 JOD)
+A premium mix of roasted cashews, almonds, pistachios and pumpkin seeds.
+خلطة مكسرات فاخرة: كاجو ولوز وفستق وبزر قرع محمص.
+Page / الصفحة: /roasted-mixed-nuts
+
+Sesame Barazek Cookies / برازق بالسمسم
+Price / السعر: $2.40 (1.70 JOD)
+Thin, crunchy Damascene cookies with sesame and pistachio.
+برازق شامية رقيقة ومقرمشة بالسمسم والفستق.
+Page / الصفحة: /sesame-barazek-cookies
+
+Chili Corn Puffs / نفخات ذرة بالشطة
+Price / السعر: $0.95 (0.67 JOD)
+The Gulf's favourite crunchy corn puffs with a spicy kick.
+نفخات الذرة المحبوبة في الخليج بنكهة الشطة.
+Page / الصفحة: /chili-corn-puffs
+
+Cardamom Karak Tea Biscuits / بسكويت كرك بالهيل
+Price / السعر: $2.10 (1.49 JOD)
+Crunchy tea biscuits inspired by Gulf karak chai with cardamom.
+بسكويت مقرمش بطعم شاي الكرك الخليجي والهيل.
+Page / الصفحة: /cardamom-karak-tea-biscuits
+
+Pistachio Mann Al-Sama / من السما بالفستق
+Price / السعر: $3.80 (2.70 JOD)
+Soft Iraqi nougat sweets with pistachio, dusted in flour.
+حلوى من السما العراقية الطرية بالفستق.
+Page / الصفحة: /pistachio-mann-al-sama
+
+Qamar Al-Din Apricot Rolls / لفائف قمر الدين
+Price / السعر: $1.85 (1.31 JOD)
+Chewy dried apricot paste rolls, a Ramadan classic.
+لفائف قمر الدين المشمش، من كلاسيكيات رمضان.
+Page / الصفحة: /qamar-al-din-apricot-rolls
+
+Sesame Ka'ak / كعك بالسمسم
+Price / السعر: $1.60 (1.13 JOD)
+Crunchy ring-shaped bread snacks covered in sesame.
+كعك مقرمش على شكل حلقات مغطى بالسمسم.
+Page / الصفحة: /sesame-ka-ak
+
+Turkish Hazelnut Chocolate Wafer / ويفر شوكولاتة بالبندق التركي
+Price / السعر: $1.45 (1.03 JOD)
+Crispy wafer bar with Turkish hazelnut cream and chocolate coating.
+ويفر مقرمش بكريمة البندق التركي ومغطى بالشوكولاتة.
+Page / الصفحة: /turkish-hazelnut-chocolate-wafer

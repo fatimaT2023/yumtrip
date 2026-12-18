@@ -1,0 +1,17 @@
+{
+  "policy": "Actual product packshots only; match brand, flavour and pack size before attaching to catalog. Generated campaign artwork is tracked separately.",
+  "checkedOn": "2026-12-18",
+  "assets": [
+    {
+      "file": "candidates/pocky-strawberry-40g.png",
+      "brand": "Glico Pocky",
+      "product": "Pocky Strawberry",
+      "packSize": "40 g / 1.41 oz",
+      "sourcePage": "https://www.pocky.com/products/",
+      "sourceImage": "https://www.pocky.com/wp-content/uploads/2022/10/Pocky-40g_Strawberry_3D_Unit_Front-341x760.png",
+      "candidateForSku": "YT-ASIA-02",
+      "catalogAttached": false,
+      "status": "Downloaded official branded packshot; exact catalog product and pack size remain to be confirmed."
+    }
+  ]
+}

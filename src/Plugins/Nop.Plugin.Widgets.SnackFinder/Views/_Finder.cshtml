@@ -1,0 +1,40 @@
+@model FinderModel
+@{
+    const string R = SnackFinderDefaults.Resources + ".";
+    var a = Model.Answers;
+    var questions = new[]
+    {
+        (Name: "taste", Title: "Taste", Options: Model.Tastes, Chosen: a?.Taste),
+        (Name: "region", Title: "Region", Options: Model.Regions, Chosen: (a?.Region ?? 0).ToString()),
+        (Name: "budget", Title: "Budget", Options: Model.Budgets, Chosen: (a?.Budget ?? 0).ToString())
+    };
+}
+<link rel="stylesheet" href="~/Plugins/Widgets.SnackFinder/Content/finder.css" asp-append-version="true" />
+<section class="sf" id="snack-finder" aria-labelledby="sf-title" data-failed="@T(R + "Failed")">
+    <form class="sf-panel" method="get" action="@Url.RouteUrl(SnackFinderDefaults.PageRoute)">
+        <header class="sf-head">
+            <h2 id="sf-title">@T(R + "Title")</h2>
+            <p>@T(R + "Lead")</p>
+        </header>
+        <div class="sf-questions">
+            @foreach (var q in questions)
+            {
+                <fieldset class="sf-question sf-question--@q.Name">
+                    <legend>@T(R + q.Title)</legend>
+                    <div class="sf-options">
+                        @foreach (var o in q.Options)
+                        {
+                            <label class="sf-option"><input type="radio" name="@q.Name" value="@o.Value" checked="@(o.Value == q.Chosen)" required /><span>@o.Text</span></label>
+                        }
+                    </div>
+                </fieldset>
+            }
+        </div>
+        <button type="submit" class="button-1 sf-submit">@T(R + "Submit")</button>
+    </form>
+    <div class="sf-results" aria-live="polite" tabindex="-1">@if (Model.Results is not null)
+        {
+            @await Html.PartialAsync(SnackFinderDefaults.ViewPath + "_Results.cshtml", Model.Results)
+        }</div>
+</section>
+<script src="~/Plugins/Widgets.SnackFinder/Content/finder.js" asp-append-version="true" asp-location="Footer"></script>

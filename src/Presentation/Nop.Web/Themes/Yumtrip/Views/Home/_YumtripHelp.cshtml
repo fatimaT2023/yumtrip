@@ -1,0 +1,21 @@
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+}
+<section class="yt-journey" aria-labelledby="yt-journey-title">
+    <div class="yt-journey__intro"><p class="yt-section-label">@L("From curious to crunchy", "من الفضول لأول قرمشة")</p><h2 id="yt-journey-title">@L("Your snack trip,", "رحلة السناكات،")<br />@L("made simple.", "أسهل مما بتتخيّل.")</h2><a class="yt-text-link" href="#yt-regions">@L("Find your first stop", "اختار أول وجهة")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a></div>
+    <ol class="yt-journey__steps">
+        <li><span class="yt-journey__number" aria-hidden="true">1</span><div><h3>@L("Pick a destination", "اختار وجهتك")</h3><p>@L("Explore a region, follow a craving or search for a flavour you already love.", "تصفّح منطقة، امشي ورا مزاجك، أو ابحث عن نكهة بتحبّها.")</p></div><svg class="yt-i" aria-hidden="true"><use href="#i-globe" /></svg></li>
+        <li><span class="yt-journey__number" aria-hidden="true">2</span><div><h3>@L("Make your own mix", "جمّع تشكيلتك")</h3><p>@L("Add your picks to the cart. Mix sweet, savoury and a little unexpected.", "ضيف اختياراتك للسلة. جمّع الحلو والمالح ومعهم إشي جديد.")</p></div><svg class="yt-i" aria-hidden="true"><use href="#i-cart" /></svg></li>
+        <li><span class="yt-journey__number" aria-hidden="true">3</span><div><h3>@L("Check the details", "راجع التفاصيل")</h3><p>@L("Review your items, address and the available delivery and payment options before confirming.", "راجع المنتجات والعنوان وخيارات التوصيل والدفع المتاحة قبل تأكيد الطلب.")</p></div><svg class="yt-i" aria-hidden="true"><use href="#i-check" /></svg></li>
+    </ol>
+</section>
+<section class="yt-faq" id="yt-faq" aria-labelledby="yt-faq-title">
+    <div class="yt-faq__intro"><p class="yt-section-label">@L("Good questions", "أسئلة بمحلّها")</p><h2 id="yt-faq-title">@L("Before your", "قبل ما")<br />@L("first bite.", "تبلّش الرحلة.")</h2><p>@L("Need a hand with something else?", "عندك سؤال ثاني؟")</p><a class="yt-text-link" href="@Url.Content("~/contactus")">@L("Talk to us", "احكي معنا")<svg class="yt-i" aria-hidden="true"><use href="#i-chat" /></svg></a></div>
+    <div class="yt-faq__items">
+        <details><summary>@L("Can I mix snacks from different regions?", "بقدر أخلط سناكات من مناطق مختلفة؟")<span aria-hidden="true">+</span></summary><p>@L("Absolutely. Add snacks from any of the four regions to the same cart and review your complete selection together.", "أكيد. ضيف سناكات من أي منطقة لنفس السلة، وراجع تشكيلتك كلها مع بعض.")</p></details>
+        <details><summary>@L("Where do I find delivery fees?", "وين بشوف تكلفة التوصيل؟")<span aria-hidden="true">+</span></summary><p>@L("Available delivery methods and their fees are shown during checkout after you enter your address. Review the total before confirming your order.", "طرق التوصيل المتاحة وتكلفتها بتظهر أثناء إتمام الطلب بعد إدخال عنوانك. راجع الإجمالي قبل ما تأكّد طلبك.")</p></details>
+        <details><summary>@L("How do I check ingredients and allergens?", "كيف أتأكد من المكوّنات ومسبّبات الحساسية؟")<span aria-hidden="true">+</span></summary><p>@L("Read the product details and the actual packaging. If you have a food allergy or a specific dietary requirement, contact us before ordering so we can help check the item.", "اقرأ تفاصيل المنتج والعبوة الفعلية. إذا عندك حساسية أو متطلّبات غذائية محدّدة، تواصل معنا قبل الطلب حتى نساعدك تتأكد من المنتج.")</p></details>
+        <details><summary>@L("Can I save snacks for later?", "بقدر أحفظ سناكات لبعدين؟")<span aria-hidden="true">+</span></summary><p>@L("Use the heart on a product to add it to your wishlist, then open your wishlist from your account navigation when you're ready to choose.", "اضغط القلب على المنتج عشان تضيفه للمفضّلة. بتقدر ترجع لقائمة المفضّلة من قائمة الحساب لما تكون جاهز تختار.")</p></details>
+    </div>
+</section>

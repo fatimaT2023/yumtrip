@@ -1,0 +1,31 @@
+@model IList<ProductOverviewModel>
+@using Nop.Web.Models.Media
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var photographs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["YT-ASIA-02"] = "pocky-strawberry.webp",
+        ["YT-AMERICA-01"] = "takis.webp",
+        ["YT-AMERICA-02"] = "reeses.webp",
+        ["YT-EUROPE-02"] = "milka.webp"
+    };
+    var products = Model.Where(p => photographs.ContainsKey(p.Sku ?? string.Empty)).Take(4).ToList();
+}
+@if (products.Count > 0)
+{
+    <section class="yt-home-products product-grid home-page-product-grid" id="yt-home-picks" aria-labelledby="yt-home-picks-title">
+        <header class="yt-section-heading">
+            <div><p class="yt-section-label">@L("A few good places to start", "اختيارات بتفتح النفس")</p><h2 id="yt-home-picks-title">@L("Meet your next favourite.", "ممكن تلاقي مفضّلك هون.")</h2></div>
+            <a class="yt-text-link" href="@Url.RouteUrl("NewProducts")">@L("See new arrivals", "شوف اللي وصل جديد")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </header>
+        <div class="item-grid">
+            @foreach (var item in products)
+            {
+                var photo = Url.Content("~/Themes/Yumtrip/Content/images/real/" + photographs[item.Sku]);
+                var card = item with { PictureModels = new List<PictureModel> { new() { ImageUrl = photo, FullSizeImageUrl = photo, ThumbImageUrl = photo, AlternateText = item.Name, Title = item.Name } } };
+                <div class="item-box">@await Html.PartialAsync("_ProductBox", card)</div>
+            }
+        </div>
+    </section>
+}

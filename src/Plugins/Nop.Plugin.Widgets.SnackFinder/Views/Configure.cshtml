@@ -1,0 +1,48 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+    const string R = SnackFinderDefaults.Resources + ".";
+    string Number(decimal v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+<form action="@Url.RouteUrl(SnackFinderDefaults.ConfigureRoute)" method="post">
+    @Html.AntiForgeryToken()
+    <section class="content"><div class="container-fluid"><div class="cards-group">
+        <div class="card card-default">
+            <div class="card-header">@T(R + "Admin.Budgets")</div>
+            <div class="card-body">
+                <p>@T(R + "Admin.Budgets.Note")</p>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label" for="lowBudget">@T(R + "Admin.Low")</label>
+                    <div class="col-md-3"><input class="form-control" type="number" step="0.01" min="0.01" required id="lowBudget" name="lowBudget" value="@Number(Model.LowBudget)" /></div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-md-3 col-form-label" for="middleBudget">@T(R + "Admin.Middle")</label>
+                    <div class="col-md-3"><input class="form-control" type="number" step="0.01" min="0.01" required id="middleBudget" name="middleBudget" value="@Number(Model.MiddleBudget)" /></div>
+                </div>
+                <a href="@Url.RouteUrl(SnackFinderDefaults.PageRoute)" target="_blank">@T(R + "Admin.View")</a>
+            </div>
+        </div>
+        <div class="card card-default">
+            <div class="card-header">@T(R + "Admin.Tastes")</div>
+            <div class="card-body">
+                <p>@T(R + "Admin.Tastes.Note")</p>
+                <table class="table table-sm table-striped"><tbody>
+                    @foreach (var p in Model.Products)
+                    {
+                        <tr>
+                            <td><label for="t@(p.Id)" class="mb-0 font-weight-normal">@p.Name</label></td><td class="text-muted">@p.Sku</td>
+                            <td><select class="form-control form-control-sm" id="t@(p.Id)" name="tastes[@p.Id]">
+                                <option value="">@T(R + "Admin.NotUsed")</option>
+                                @foreach (var t in SnackFinderDefaults.Tastes)
+                                {
+                                    <option value="@t" selected="@(t == p.Taste)">@T(R + "Taste." + t)</option>
+                                }
+                            </select></td>
+                        </tr>
+                    }
+                </tbody></table>
+                <button type="submit" name="save" class="btn btn-primary">@T("Admin.Common.Save")</button>
+            </div>
+        </div>
+    </div></div></section>
+</form>

@@ -1,0 +1,9 @@
+@model FinderModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T(SnackFinderDefaults.Resources + ".Title").Text);
+    NopHtml.AppendPageCssClassParts("html-snack-finder-page");
+}
+<div class="page snack-finder-page"><div class="page-body">
+    @await Html.PartialAsync(SnackFinderDefaults.ViewPath + "_Finder.cshtml", Model)
+</div></div>

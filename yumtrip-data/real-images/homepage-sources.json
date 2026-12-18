@@ -1,0 +1,78 @@
+{
+  "retrieved": "2026-12-18",
+  "note": "Genuine stock photographs and official branded packshots. Region photos are illustrative, not photographs of Yumtrip premises or inventory. Manufacturer assets retain their trademarks; commercial reuse permissions have not been independently established. No AI-generated imagery is referenced by the completed homepage. Full catalog image mapping is phase 03.",
+  "assets": [
+    {
+      "file": "pocky-strawberry.webp",
+      "type": "official manufacturer packshot",
+      "credit": "Glico Pocky",
+      "source": "https://www.pocky.com/products/",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "takis.webp",
+      "type": "official manufacturer packshot",
+      "credit": "Barcel",
+      "source": "https://www.barcel.com.mx/marcas/takis/fuego",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "milka.webp",
+      "type": "official manufacturer packshot",
+      "credit": "Mondelez Milka",
+      "source": "https://www.milka.com/cz/produkty/milka-alpine-milk-90g-40323/",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "reeses.webp",
+      "type": "official manufacturer packshot",
+      "credit": "Hersheyland",
+      "source": "https://www.hersheyland.com/products/reeses-milk-chocolate-peanut-butter-cups-1-5-oz.html",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "mochi.webp",
+      "type": "stock photograph",
+      "credit": "Andreas Haubold / Unsplash",
+      "source": "https://unsplash.com/photos/a-blue-plate-topped-with-three-different-types-of-food-OTmHU9HdkHo",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "tortilla.webp",
+      "type": "stock photograph",
+      "credit": "Tai's Captures / Unsplash",
+      "source": "https://unsplash.com/photos/potato-chips-on-white-paper-6cguFN39fKU",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "chocolate.webp",
+      "type": "stock photograph",
+      "credit": "Anna Tarazevich / Pexels",
+      "source": "https://www.pexels.com/photo/broken-chocolate-pieces-6036373/",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "baklava.webp",
+      "type": "stock photograph",
+      "credit": "Chez Le Libanais / Unsplash",
+      "source": "https://unsplash.com/photos/baklava-pastries-with-crushed-pistachios-pznb7gyc3kg",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    },
+    {
+      "file": "candy-market.webp",
+      "type": "stock photograph",
+      "credit": "Claudio Schwarz / Unsplash",
+      "source": "https://unsplash.com/photos/assorted-candies-on-display-_eq9IIPgFaE",
+      "localDirectory": "src/Presentation/Nop.Web/Themes/Yumtrip/Content/images/real",
+      "usedOnHomepage": true
+    }
+  ]
+}

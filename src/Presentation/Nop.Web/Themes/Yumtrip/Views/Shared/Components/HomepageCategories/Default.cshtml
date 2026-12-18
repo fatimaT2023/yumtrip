@@ -1,0 +1,78 @@
+@model IList<CategoryModel>
+@using Nop.Core.Domain.Catalog
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    (string Image, string Countries, string Key, string Name, string Flavours) Look(string seName, string name)
+    {
+        var s = (seName ?? string.Empty).ToLowerInvariant();
+        if (s.Contains("asian") || s.Contains("آسيو"))
+            return ("mochi.webp", L("Japan, Korea & Thailand", "اليابان، كوريا وتايلاند"), "asia", L("Asia", "آسيا"), L("Mochi, matcha & a little adventure.", "موتشي، ماتشا، وشويّة مغامرة."));
+        if (s.Contains("american") || s.Contains("أمريك"))
+            return ("tortilla.webp", L("USA, Mexico & Canada", "أمريكا، المكسيك وكندا"), "america", L("Americas", "أمريكا"), L("Bold crunch. Sweet classics.", "قرمشة جريئة. وحلاوة بتعرفها."));
+        if (s.Contains("european") || s.Contains("أوروب"))
+            return ("chocolate.webp", L("UK, Italy & Germany", "بريطانيا، إيطاليا وألمانيا"), "europe", L("Europe", "أوروبا"), L("Chocolate, wafers & little luxuries.", "شوكولاتة، ويفر، ولحظات حلوة."));
+        if (s.Contains("arab") || s.Contains("عرب"))
+            return ("baklava.webp", L("Jordan, Gulf & Turkey", "الأردن، الخليج وتركيا"), "arab", L("Arab world", "العالم العربي"), L("Pistachio, dates & a taste of home.", "فستق، تمر، وطعم من البيت."));
+        return ("", "", "other", name, L("Discover something delicious.", "اكتشف نكهة جديدة."));
+    }
+}
+@functions {
+    // Pieces cut from each region's box picture, back to front: the empty box, the snacks, then the front wall.
+    static readonly Dictionary<string, (string File, string Place, int W, int H)[]> Boxes = new()
+    {
+        ["asia"] = new (string, string, int, int)[] { ("base", "left:1.99%;top:2.31%;width:91.23%", 584, 480), ("pocky", "left:9.09%;top:17.46%;width:29.35%", 188, 257), ("kitkat", "left:33.33%;top:16.43%;width:30.62%", 196, 248), ("pepero", "left:60.93%;top:16.27%;width:26.24%", 168, 224), ("seaweed", "left:12.28%;top:44.18%;width:31.02%", 199, 221), ("coconut", "left:62.52%;top:36.68%;width:31.5%", 202, 246), ("mochi", "left:38.12%;top:49.84%;width:28.79%", 184, 180), ("front", "left:8.77%;top:56.7%;width:84.29%", 539, 262) },
+        ["america"] = new (string, string, int, int)[] { ("base", "left:2.07%;top:4.23%;width:92.58%", 593, 468), ("takis", "left:8.45%;top:12.76%;width:42.74%", 274, 256), ("cheetos", "left:49.44%;top:15.47%;width:39.87%", 255, 245), ("cookies", "left:49.84%;top:41.23%;width:27.27%", 175, 225), ("reeses", "left:10.13%;top:45.53%;width:42.19%", 270, 133), ("candy", "left:70.1%;top:38.84%;width:20.89%", 134, 230), ("hershey", "left:13.08%;top:60.13%;width:40.91%", 262, 121), ("front", "left:7.42%;top:59.01%;width:87.8%", 562, 246) },
+        ["europe"] = new (string, string, int, int)[] { ("base", "left:1.67%;top:3.19%;width:93.78%", 600, 471), ("milka", "left:3.19%;top:19.62%;width:36.84%", 236, 205), ("haribo", "left:35.25%;top:11.56%;width:32.3%", 207, 264), ("kinder", "left:61.32%;top:22.97%;width:34.53%", 221, 191), ("ritter", "left:61.96%;top:44.26%;width:32.85%", 210, 180), ("walkers", "left:11.08%;top:42.11%;width:28.23%", 181, 229), ("loacker", "left:35.09%;top:41.39%;width:29.35%", 188, 218), ("front", "left:5.82%;top:53.67%;width:89.63%", 574, 277) },
+        ["arab"] = new (string, string, int, int)[] { ("base", "left:2.47%;top:3.91%;width:93.22%", 597, 488), ("datecookies", "left:8.61%;top:18.02%;width:29.59%", 189, 238), ("maamoul", "left:36.44%;top:14.59%;width:31.42%", 201, 193), ("gofret", "left:65.55%;top:16.83%;width:27.99%", 179, 230), ("baklava", "left:32.93%;top:39.87%;width:39.15%", 251, 149), ("halva", "left:10.77%;top:51.83%;width:27.83%", 178, 185), ("lokum", "left:69.14%;top:49.2%;width:25.68%", 164, 174), ("dates", "left:36.2%;top:57.1%;width:34.21%", 219, 141), ("front", "left:8.05%;top:55.18%;width:88.04%", 563, 273) }
+    };
+}
+@if (Model.Count > 0)
+{
+    <section class="yt-discover" id="yt-regions" aria-labelledby="yt-discover-title">
+        <header class="yt-discover__header">
+            <div>
+                <p class="yt-discover__label"><svg class="yt-i" aria-hidden="true"><use href="#i-globe" /></svg>@L("Shop by region", "تسوّق حسب المنطقة")</p>
+                <h2 id="yt-discover-title">@L("A little taste of everywhere.", "كل وجهة إلها نكهة.")</h2>
+            </div>
+            <p class="yt-discover__intro">@L("From your first mochi to your next chocolate obsession. Pick a destination. Find a new favourite.", "من أول حبّة موتشي لآخر قطعة شوكولاتة. اختار وجهتك، واكتشف السناك اللي رح يصير مفضّلك.")</p>
+        </header>
+        <div class="yt-discover__grid">
+            @foreach (var item in Model)
+            {
+                var look = Look(item.SeName, item.Name);
+                var url = await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = item.SeName });
+                var uploaded = !string.IsNullOrEmpty(item.PictureModel.ImageUrl) && !item.PictureModel.ImageUrl.Contains("default-image", StringComparison.OrdinalIgnoreCase);
+                var photo = uploaded || string.IsNullOrEmpty(look.Image) ? item.PictureModel.ImageUrl : Url.Content($"~/Themes/Yumtrip/Content/images/real/{look.Image}");
+                var pieces = !uploaded && Boxes.TryGetValue(look.Key, out var found) ? found : null;
+                <a href="@url" class="yt-destination-card yt-destination-card--@look.Key @(pieces != null ? "has-box" : "")">
+                    @if (pieces != null)
+                    {
+                        var n = 0;
+                        <div class="yt-snackbox" data-snackbox><div class="yt-snackbox__body">
+                            @foreach (var p in pieces)
+                            {
+                                var snack = p.File != "base" && p.File != "front";
+                                <img class="@(snack ? "is-snack" : "")" src="@Url.Content($"~/Themes/Yumtrip/Content/images/boxes/{look.Key}-{p.File}.webp")?v=2" width="@p.W" height="@p.H" style="@p.Place@(snack ? $";--n:{n++}" : "")" loading="lazy" decoding="async" alt="" />
+                            }
+                        </div></div>
+                    }
+                    else
+                    {
+                    <div class="yt-destination-card__visual">
+                        <img src="@photo" width="627" height="627" loading="lazy" decoding="async" alt="" />
+                        <span class="yt-destination-card__stamp" aria-hidden="true"><svg class="yt-i"><use href="#i-globe" /></svg>@L("Taste the world", "ذوق العالم")</span>
+                    </div>
+                    }
+                    <div class="yt-destination-card__body">
+                        <p class="yt-destination-card__countries">@look.Countries</p>
+                        <h3>@look.Name</h3>
+                        <p class="yt-destination-card__flavours">@look.Flavours</p>
+                        <span class="yt-destination-card__footer"><span>@L("Explore the snacks", "اكتشف السناكات")</span><span class="yt-destination-card__arrow"><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></span></span>
+                    </div>
+                </a>
+            }
+        </div>
+        <p class="yt-discover__footnote"><svg class="yt-i" aria-hidden="true"><use href="#i-package" /></svg>@L("Different places. One happy delivery.", "وجهات مختلفة. وفرحة بتوصيلة وحدة.")</p>
+    </section>
+}

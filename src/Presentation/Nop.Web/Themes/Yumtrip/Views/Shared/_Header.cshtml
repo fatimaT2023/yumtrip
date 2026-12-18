@@ -1,0 +1,156 @@
+@inject Nop.Services.Orders.IShoppingCartService savedItems
+@inject Nop.Core.IWorkContext savedWork
+@inject Nop.Core.IStoreContext savedStore
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arText) => ar ? arText : en;
+    // product:item pairs saved in the wishlist, so their hearts are red on every page (wishlist.js)
+    var saved = await savedItems.GetShoppingCartAsync(await savedWork.GetCurrentCustomerAsync(), Nop.Core.Domain.Orders.ShoppingCartType.Wishlist, (await savedStore.GetCurrentStoreAsync()).Id);
+    var savedPairs = string.Join(",", saved.Select(x => $"{x.ProductId}:{x.Id}"));
+}
+@*Yumtrip icon sprite: use anywhere with <svg class="yt-i"><use href="#i-name"/></svg>*@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8S10.5 4 8 4a2 2 0 0 0 0 4"/><path d="M12 8s1.5-4 4-4a2 2 0 0 1 0 4"/></symbol>
+        <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></symbol>
+        <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></symbol>
+        <symbol id="i-package" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4"/><path d="M12 11v10"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/><path d="M8 13h5"/></symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+    </defs>
+</svg>
+
+@*One-row header: logo · categories · search / currency / language / account / wishlist / cart.
+   The bar keeps the "header-upper" class because the flyout cart script listens on it.*@
+<header class="header yt-header" data-yt-header data-saved="@savedPairs" data-saved-url="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" data-saved-label="@L("In your wishlist", "بالمفضّلة")" data-unsave-label="@L("Remove from wishlist", "شيلها من المفضّلة")">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+
+    <div class="header-upper yt-mainbar">
+        <div class="yt-container yt-mainbar__inner">
+            <div class="header-logo">
+                @await Component.InvokeAsync(typeof(LogoViewComponent))
+            </div>
+
+            <nav class="yt-flight-nav" aria-label="@L("Main navigation", "القائمة الرئيسية")">
+                <details class="yt-shop-menu">
+                    <summary>@L("Shop snacks", "تسوّق السناكات")<svg class="yt-i" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg></summary>
+                    <div class="yt-shop-menu__panel">
+                        <a href="@Url.Content("~/asian-snacks")">@L("Asian snacks", "سناكات آسيوية")<span>@L("Japan, Korea & more", "اليابان، كوريا وأكثر")</span></a>
+                        <a href="@Url.Content("~/american-snacks")">@L("American snacks", "سناكات أمريكية")<span>@L("USA, Mexico & Canada", "أمريكا، المكسيك وكندا")</span></a>
+                        <a href="@Url.Content("~/european-snacks")">@L("European snacks", "سناكات أوروبية")<span>@L("Chocolate & little luxuries", "شوكولاتة ولحظات حلوة")</span></a>
+                        <a href="@Url.Content("~/arabic-snacks")">@L("Arabic snacks", "سناكات عربية")<span>@L("A little taste of home", "نكهات من البيت")</span></a>
+                    </div>
+                </details>
+                <a class="yt-flight-nav__link" href="@Url.RouteUrl("NewProducts")">@L("New arrivals", "وصل حديثًا")<span aria-hidden="true"></span></a>
+                <a class="yt-flight-nav__link" href="@Url.Content("~/about-us")">@L("Our story", "حكايتنا")</a>
+            </nav>
+
+            <div class="yt-actions">
+                <button type="button" class="yt-iconbtn yt-search-toggle" aria-expanded="false" aria-controls="yt-searchbar" aria-label="@L("Search", "بحث")">
+                    <svg class="yt-i"><use href="#i-search" /></svg>
+                </button>
+                <details class="yt-locale">
+                    <summary><svg class="yt-i" aria-hidden="true"><use href="#i-globe" /></svg><span>@L("EN", "عربي")</span></summary>
+                    <div class="yt-locale__panel">
+                        <p>@L("Language & currency", "اللغة والعملة")</p>
+                        <div class="header-selectors-wrapper">
+                            @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                            @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                            @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+                        </div>
+                        <button class="yt-theme-switch" type="button" aria-pressed="false" data-yt-theme-toggle data-light-label="@L("Switch to dark appearance", "فعّل المظهر الداكن")" data-dark-label="@L("Switch to light appearance", "فعّل المظهر الفاتح")">@L("Switch to dark appearance", "فعّل المظهر الداكن")</button>
+                    </div>
+                </details>
+                <div class="header-links-wrapper">
+                    @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                    @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+                </div>
+            </div>
+        </div>
+
+        <div class="yt-searchbar" id="yt-searchbar">
+            <div class="yt-container">
+                <div role="search" class="search-box store-search-box">
+                    @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+                </div>
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>
+<script>
+    (function () {
+        var h = document.querySelector('[data-yt-header]');
+        if (!h) return;
+        var themeToggle = h.querySelector('[data-yt-theme-toggle]');
+        var dark = false;
+        try { dark = localStorage.getItem('yt-appearance') === 'dark'; } catch (_) { }
+        var applyTheme = function () {
+            document.documentElement.dataset.ytTheme = dark ? 'dark' : 'light';
+            if (themeToggle) {
+                themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                themeToggle.textContent = dark ? themeToggle.dataset.darkLabel : themeToggle.dataset.lightLabel;
+            }
+        };
+        applyTheme();
+        if (themeToggle) themeToggle.addEventListener('click', function () {
+            dark = !dark; applyTheme();
+            try { localStorage.setItem('yt-appearance', dark ? 'dark' : 'light'); } catch (_) { }
+        });
+        var btn = h.querySelector('.yt-search-toggle');
+        var input = h.querySelector('.yt-searchbar input[type=text], .yt-searchbar input.search-box-text');
+        btn.addEventListener('click', function () {
+            var open = !h.classList.contains('is-search');
+            h.classList.toggle('is-search', open);
+            btn.setAttribute('aria-expanded', open);
+            if (open && input) setTimeout(function () { input.focus(); }, 60);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && h.classList.contains('is-search')) { h.classList.remove('is-search'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+            var menu = h.querySelector('.yt-shop-menu');
+            if (e.key === 'Escape' && menu && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+            var locale = h.querySelector('.yt-locale');
+            if (e.key === 'Escape' && locale && locale.open) { locale.open = false; locale.querySelector('summary').focus(); }
+        });
+        document.addEventListener('click', function (e) {
+            var menu = h.querySelector('.yt-shop-menu');
+            if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
+            var locale = h.querySelector('.yt-locale');
+            if (locale && locale.open && !locale.contains(e.target)) locale.open = false;
+        });
+        // messages (added to cart, wishlist, errors) open just under the header bar, wherever it is
+        var place = function () { var note = document.getElementById('bar-notification'), bar = h.querySelector('.yt-mainbar__inner'); if (note && bar) note.style.setProperty('--under', Math.round(Math.max(0, bar.getBoundingClientRect().bottom)) + 'px'); };
+        document.addEventListener('DOMContentLoaded', place); window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive: true });
+        var onScroll = function () { h.classList.toggle('is-scrolled', window.scrollY > 8); };
+        window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    })();
+</script>
+@*The card that opens when a product goes into the cart (cart.js)*@
+<template id="yt-cart-card" data-added="@L("Added to your cart:", "انضاف للسلة:")" data-done="@L("Added", "انضاف")">
+    <div class="yt-added">
+        <p class="yt-added__head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>@L("It's in your cart", "صار بسلتك")</p>
+        <button type="button" class="yt-added__close" aria-label="@L("Close", "إغلاق")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
+        <div class="yt-added__item">
+            <img class="yt-added__pic" alt="" width="84" height="84" />
+            <div><p class="yt-added__name"></p><p class="yt-added__price"></p></div>
+        </div>
+        <p class="yt-added__total"><span>@L("Items in cart:", "بالسلة:") <b class="yt-added__count"></b></span><span>@L("Subtotal:", "المجموع:") <b class="yt-added__sum"></b></span></p>
+        <div class="yt-added__go">
+            <a class="yt-btn button-1" href="@Url.RouteUrl(NopRouteNames.General.CART)">@L("View cart", "شوف السلة")</a>
+            <button type="button" class="button-2 yt-added__more">@L("Keep shopping", "كمّل تسوّق")</button>
+        </div>
+    </div>
+</template>
+<p id="yt-cart-say" class="yt-sr" role="status"></p>
+<script src="~/Themes/Yumtrip/Content/js/wishlist.js" asp-append-version="true" asp-location="Footer"></script>
+<script src="~/Themes/Yumtrip/Content/js/cart.js" asp-append-version="true" asp-location="Footer"></script>

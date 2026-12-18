@@ -1,0 +1,98 @@
+[
+  {
+    "Route": "/",
+    "Status": 200,
+    "Heading": "نكهات كبيرة.بلا حدود.",
+    "Error": null
+  },
+  {
+    "Route": "/asian-snacks",
+    "Status": 200,
+    "Heading": "سناكات آسيوية",
+    "Error": null
+  },
+  {
+    "Route": "/american-snacks",
+    "Status": 200,
+    "Heading": "سناكات أمريكية",
+    "Error": null
+  },
+  {
+    "Route": "/european-snacks",
+    "Status": 200,
+    "Heading": "سناكات أوروبية",
+    "Error": null
+  },
+  {
+    "Route": "/arabic-snacks",
+    "Status": 200,
+    "Heading": "سناكات عربية",
+    "Error": null
+  },
+  {
+    "Route": "/newproducts",
+    "Status": 200,
+    "Heading": "منتجات جديدة",
+    "Error": null
+  },
+  {
+    "Route": "/search?q=matcha",
+    "Status": 200,
+    "Heading": "بحث",
+    "Error": null
+  },
+  {
+    "Route": "/cart",
+    "Status": 200,
+    "Heading": "سلة التسوق",
+    "Error": null
+  },
+  {
+    "Route": "/wishlist",
+    "Status": 200,
+    "Heading": "الرغبات",
+    "Error": null
+  },
+  {
+    "Route": "/login",
+    "Status": 200,
+    "Heading": "مرحبا. يرجى تسجيل الدخول!",
+    "Error": null
+  },
+  {
+    "Route": "/register",
+    "Status": 200,
+    "Heading": "تسجيل جديد",
+    "Error": null
+  },
+  {
+    "Route": "/about-us",
+    "Status": 200,
+    "Heading": "About us",
+    "Error": null
+  },
+  {
+    "Route": "/shipping-returns",
+    "Status": 200,
+    "Heading": "Shipping & returns",
+    "Error": null
+  },
+  {
+    "Route": "/privacy-notice",
+    "Status": 200,
+    "Heading": "Privacy notice",
+    "Error": null
+  },
+  {
+    "Route": "/conditions-of-use",
+    "Status": 200,
+    "Heading": "Conditions of Use",
+    "Error": null
+  },
+  {
+    "Route": "/contactus",
+    "Status": 200,
+    "Heading": "اتصل بنا",
+    "Error": null
+  }
+]

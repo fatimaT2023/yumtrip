@@ -1,0 +1,11 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Yumtrip Snack Finder",
+  "SystemName": "Widgets.SnackFinder",
+  "Version": "1.0.0",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Yumtrip",
+  "DisplayOrder": 2,
+  "FileName": "Nop.Plugin.Widgets.SnackFinder.dll",
+  "Description": "Help me choose: three quick questions (taste, region, budget) that suggest matching snacks from your own products."
+}

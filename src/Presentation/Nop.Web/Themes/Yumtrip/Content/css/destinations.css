@@ -1,0 +1,84 @@
+/* Real food imagery, readable destination cards, and a compact benefits rail. */
+.html-home-page #yt-perks { margin: 0; padding: 25px 0; border-bottom: 1px solid #e1dce6; border-radius: 0; background: transparent; box-shadow: none; }
+.html-home-page #yt-perks .yt-perk { padding: 4px 24px; gap: 12px; }
+.html-home-page #yt-perks .yt-perk:first-child { padding-inline-start: 0; }
+.html-home-page #yt-perks .yt-perk:last-child { padding-inline-end: 0; }
+.html-home-page #yt-perks .yt-perk__icon { width: 39px; height: 39px; background: #eae4f1; border-radius: 50%; color: #3a2453; }
+.html-home-page #yt-perks .yt-perk__icon .yt-i { width: 21px; height: 21px; }
+.html-home-page #yt-perks .yt-perk strong { font-size: 13px; line-height: 1.5; }
+.html-home-page #yt-perks .yt-perk small { font-size: 11px; line-height: 1.6; color: #5d5369; }
+
+.yt-discover { margin: 0; padding: 48px 0 0; text-align: start; scroll-margin-top: 140px; color: #301550; }
+.yt-discover__header { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 26px; }
+.yt-discover__label { display: flex; gap: 7px; align-items: center; margin: 0 0 12px; color: #8f2945; font-size: 12px; font-weight: 600; }
+.yt-discover__label .yt-i { width: 15px; height: 15px; }
+.yt-discover h2 { font-family: var(--yt-flight-display); font-size: clamp(30px, 3.4vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; color: #301550; margin: 0; }
+.yt-discover__intro { max-width: 305px; font-size: 12px; color: #5d5369; line-height: 1.85; margin: 0 0 1px; }
+.yt-discover__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.yt-destination-card { --destination-tint: #fbe8ec; --destination-accent: #ab2a50; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #dfdfd4; border-radius: 17px; background: #fffdf7; color: #301550; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.yt-destination-card--america { --destination-tint: #fff0c9; --destination-accent: #77510d; }
+.yt-destination-card--europe { --destination-tint: #e2edf8; --destination-accent: #2c5887; }
+.yt-destination-card--arab { --destination-tint: #fae8d2; --destination-accent: #875016; }
+.yt-destination-card__visual { position: relative; aspect-ratio: 1.12; overflow: hidden; background: var(--destination-tint); }
+.yt-destination-card__visual img { display: block; height: 100%; width: 100%; object-fit: cover; transition: transform .45s ease; }
+.yt-destination-card__stamp { position: absolute; inset-inline-start: 14px; top: 14px; display: flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #30155035; border-radius: 5px; background: #fff5e5ed; color: #301550; font-size: 9px; font-weight: 700; }
+.yt-destination-card__stamp .yt-i { width: 12px; height: 12px; }
+.yt-destination-card__body { padding: 20px 21px 15px; flex: 1; display: flex; flex-direction: column; }
+.yt-destination-card__countries { font-size: 11px; line-height: 1.6; color: #5d5369; margin: 0 0 6px; }
+.yt-destination-card h3 { font-family: var(--yt-flight-display); font-size: 29px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; margin: 0 0 10px; color: #301550; }
+.yt-destination-card__flavours { color: #5d5369; font-size: 12px; line-height: 1.7; margin: 0 0 17px; min-height: 41px; }
+.yt-destination-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 13px; border-top: 1px solid #e1dce7; font-size: 10px; font-weight: 700; margin-top: auto; }
+.yt-destination-card__arrow { width: 31px; height: 31px; display: grid; place-items: center; background: var(--destination-tint); border: 1px solid transparent; color: var(--destination-accent); border-radius: 50%; transition: background .2s, color .2s; }
+.yt-destination-card__arrow .yt-i { width: 16px; height: 16px; }
+.yt-destination-card:hover { border-color: #786b87; box-shadow: 0 10px 24px -18px #30155060; color: #301550; }
+.yt-destination-card:hover .yt-destination-card__visual img { transform: scale(1.045); }
+.yt-destination-card:hover .yt-destination-card__arrow { background: #301550; color: #fff5e5; }
+.yt-destination-card:focus-visible { outline: 3px solid #a9224a; outline-offset: 4px; }
+.yt-discover__footnote { display: flex; justify-content: center; align-items: center; gap: 7px; color: #5d5369; font-size: 11px; margin: 23px 0 0; }
+.yt-discover__footnote .yt-i { height: 16px; width: 16px; }
+.yt-discover + .yt-marquee { margin-top: 40px; }
+html[dir="rtl"] .yt-discover h2, html[dir="rtl"] .yt-destination-card h3 { font-family: "Cairo", sans-serif; letter-spacing: 0; line-height: 1.4; }
+html[dir="rtl"] .yt-destination-card__arrow .yt-i { transform: scaleX(-1); }
+
+@media (max-width: 1000px) {
+  .yt-discover__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .yt-destination-card__visual { aspect-ratio: 1.3; }
+  .html-home-page #yt-perks { padding-block: 20px; row-gap: 15px; }
+  .html-home-page #yt-perks .yt-perk { padding: 4px 12px; border: 0; }
+  .html-home-page #yt-perks .yt-perk:nth-child(odd) { padding-inline-start: 0; }
+  .yt-discover { padding-top: 36px; scroll-margin-top: 170px; }
+  .yt-discover__header { gap: 24px; }
+  .yt-discover__intro { max-width: 250px; }
+}
+@media (max-width: 600px) {
+  .html-home-page #yt-perks { padding-block: 18px; column-gap: 12px; row-gap: 13px; }
+  .html-home-page #yt-perks .yt-perk { padding: 0; gap: 8px; }
+  .html-home-page #yt-perks .yt-perk__icon { display: grid; width: 29px; height: 29px; }
+  .html-home-page #yt-perks .yt-perk__icon .yt-i { width: 17px; height: 17px; }
+  .html-home-page #yt-perks .yt-perk strong { font-size: 11px; }
+  .html-home-page #yt-perks .yt-perk small { font-size: 10px; }
+  .yt-discover { padding-top: 30px; }
+  .yt-discover__header { display: block; margin-bottom: 20px; }
+  .yt-discover__label { font-size: 11px; margin-bottom: 9px; }
+  .yt-discover h2 { max-width: 320px; font-size: 32px; line-height: 1.08; }
+  .yt-discover__intro { max-width: 340px; font-size: 11px; line-height: 1.8; margin-top: 13px; }
+  .yt-discover__grid { gap: 12px; }
+  .yt-destination-card { border-radius: 12px; }
+  .yt-destination-card__visual { aspect-ratio: .98; }
+  .yt-destination-card__stamp { top: 8px; inset-inline-start: 8px; font-size: 7px; padding: 4px 6px; gap: 3px; }
+  .yt-destination-card__stamp .yt-i { width: 10px; height: 10px; }
+  .yt-destination-card__body { padding: 13px 12px 11px; }
+  .yt-destination-card__countries { font-size: 10px; min-height: 32px; margin-bottom: 4px; }
+  .yt-destination-card h3 { font-size: 23px; margin-bottom: 8px; }
+  .yt-destination-card__flavours { font-size: 11px; min-height: 56px; margin-bottom: 12px; }
+  .yt-destination-card__footer { font-size: 10px; padding-top: 10px; gap: 5px; }
+  .yt-destination-card__arrow { width: 25px; height: 25px; flex: none; }
+  .yt-destination-card__arrow .yt-i { width: 14px; height: 14px; }
+  .yt-discover__footnote { font-size: 10px; margin-top: 20px; }
+  html[dir="rtl"] .yt-destination-card h3 { font-size: 22px; }
+  html[dir="rtl"] .yt-discover h2 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yt-destination-card, .yt-destination-card__visual img, .yt-destination-card__arrow { transition: none; }
+  .yt-destination-card:hover .yt-destination-card__visual img { transform: none; }
+}

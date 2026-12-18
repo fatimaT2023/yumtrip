@@ -1,0 +1,16 @@
+@model LogoModel
+@{
+    //when no logo is uploaded in admin, show the Yumtrip brand mark + word mark
+    var useBrandMark = string.IsNullOrEmpty(Model.LogoPath) || Model.LogoPath.EndsWith("/logo.png", StringComparison.OrdinalIgnoreCase);
+}
+<a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" class="yt-logo" aria-label="@Model.StoreName">
+    @if (useBrandMark)
+    {
+        <img alt="" src="~/Themes/Yumtrip/Content/images/yumtrip-mark.svg?v=2" class="yt-logo__mark" width="40" height="40">
+        <span class="yt-logo__text" dir="ltr">yumtrip</span>
+    }
+    else
+    {
+        <img alt="@Model.StoreName" src="@Model.LogoPath">
+    }
+</a>

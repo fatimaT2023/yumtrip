@@ -1,0 +1,127 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+
+@{
+    Layout = "_ColumnsOne";
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageTitle);
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+    var homepageDescription = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageDescription);
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+    NopHtml.AppendPageCssClassParts("html-home-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arText) => ar ? arText : en;
+    var img = Url.Content("~/Themes/Yumtrip/Content/images/site/");
+}
+<div class="page home-page yt-home-complete">
+    <div class="page-body">
+        @{
+            var destinations = new[] {
+                (Code: "AS", Name: L("Asia", "آسيا"), Detail: L("Sweet. Spicy. Unexpected.", "حلو. حار. ومش متوقّع."), Countries: L("Japan, Korea & Thailand", "اليابان، كوريا وتايلاند"), Path: "asian-snacks"),
+                (Code: "AM", Name: L("Americas", "أمريكا"), Detail: L("Big crunch. Bigger flavours.", "قرمشة كبيرة. ونكهات أكبر."), Countries: L("USA, Mexico & Canada", "أمريكا، المكسيك وكندا"), Path: "american-snacks"),
+                (Code: "EU", Name: L("Europe", "أوروبا"), Detail: L("Your sweetest little escape.", "رحلة حلوة على ذوقك."), Countries: L("UK, Italy & Germany", "بريطانيا، إيطاليا وألمانيا"), Path: "european-snacks"),
+                (Code: "AR", Name: L("Arab world", "العالم العربي"), Detail: L("Familiar flavours. New favourites.", "نكهات من البيت. ومفضّلين جداد."), Countries: L("Jordan, Gulf & Turkey", "الأردن، الخليج وتركيا"), Path: "arabic-snacks")
+            };
+        }
+        @{
+            // Layers cut from one picture (1254 x 1254). Order = back to front. Style: where each piece rests, in % of the picture.
+            var caseDir = Url.Content("~/Themes/Yumtrip/Content/images/hero/case/");
+            var worldDir = Url.Content("~/Themes/Yumtrip/Content/images/hero/world/");
+            string Pct(double v) => (v / 12.54).ToString("0.###", CultureInfo.InvariantCulture) + "%";
+            string At(int x, int y, int w) => $"left:{Pct(x)};top:{Pct(y)};width:{Pct(w)}";
+            var packs = new (string File, int X, int Y, int W, int H, int Delay)[]
+            {
+                ("red", 237, 174, 426, 569, 0), ("yellow", 658, 292, 369, 471, 110), ("purple", 862, 479, 324, 354, 230),
+                ("pinkbox", 542, 360, 301, 443, 170), ("greenbox", 254, 513, 309, 290, 280), ("leaves", 146, 660, 148, 171, 420),
+                ("wafers", 283, 588, 300, 300, 360), ("choc", 759, 635, 300, 238, 400), ("mochi", 402, 686, 418, 212, 450)
+            };
+            var bits = new (string File, int X, int Y, int W, int H, int Delay)[]
+            {
+                ("chipleft", 173, 364, 203, 140, 520), ("bearyellow", 174, 504, 106, 129, 640), ("chiptop", 477, 8, 216, 177, 460),
+                ("crumbs", 442, 99, 79, 106, 600), ("bearred", 637, 117, 124, 148, 560), ("chipright", 729, 203, 161, 122, 620),
+                ("beargreen", 997, 337, 119, 132, 680), ("choccrumb", 1057, 721, 61, 72, 740)
+            };
+        }
+        <section class="yt-hero" aria-labelledby="yt-hero-title" data-hero>
+            <div class="yt-world" aria-hidden="true">
+                <img class="yt-world__landmarks" src="@(worldDir)landmarks.svg?v=1" width="1843" height="260" alt="" />
+                <img class="yt-world__globe" src="@(worldDir)globe.svg?v=1" width="1600" height="300" alt="" />
+            </div>
+            <div class="yt-container yt-hero__main">
+                <div class="yt-hero__copy">
+                    <h1 id="yt-hero-title">
+                        <svg class="yt-hero__burst" viewBox="0 0 64 62" aria-hidden="true"><path d="M5 50 27 57M19 15 39 37M50 4 56 29" /></svg>
+                        @L("Open the case.", "افتح الشنطة،")<br />
+                        <em>@L("Taste the", "ودوق") <span>@L("world.", "العالم.")<svg class="yt-hero__swoosh" viewBox="0 0 236 28" preserveAspectRatio="none" aria-hidden="true"><path d="M5 23Q118 -8 231 15" /></svg></span></em>
+                    </h1>
+                    <p class="yt-hero__lead">@L("Snacks from Asia, the Americas, Europe and the Arab world, packed in one order and delivered across Jordan.", "سناكات من آسيا وأمريكا وأوروبا والعالم العربي، بطلب واحد بوصلك وين ما كنت بالأردن.")</p>
+                    <div class="yt-hero__actions">
+                        <a class="yt-hero__cta" href="#yt-regions">@L("Shop the snacks", "تسوّق السناكات")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                        <a class="yt-hero__link" href="#yt-home-picks">@L("See our picks", "شوف اختياراتنا")</a>
+                    </div>
+                </div>
+                <div class="yt-case" data-case role="img" aria-label="@L("A pink suitcase opening, with snacks flying out of it and a small plane above", "شنطة سفر زهرية بتفتح وبتطلع منها السناكات، وفوقها طيارة")">
+                    <svg class="yt-routes" viewBox="0 0 1254 1254" aria-hidden="true">
+                        <g><path class="yt-routes__line" d="M1062 540C1154 400 1310 385 1395 335C1462 294 1440 232 1376 204" /><path class="yt-routes__tip" d="M1352 190l34 -2l-14 28z" /></g>
+                        <g><path class="yt-routes__line" d="M1100 806C1210 760 1270 660 1440 668" /><path class="yt-routes__tip" d="M1466 676l-30 -18l-3 30z" /></g>
+                        <g><path class="yt-routes__line" d="M200 946C40 966 -78 910 -62 846C-54 816 -26 800 0 796" /><path class="yt-routes__tip" d="M24 788l-32 -8l8 28z" /></g>
+                    </svg>
+                    <div class="yt-ribbon yt-ribbon--east"><img src="@(worldDir)flags-east.webp?v=1" width="672" height="408" alt="" /></div>
+                    <div class="yt-ribbon yt-ribbon--west"><img src="@(worldDir)flags-west.webp?v=1" width="629" height="480" alt="" /></div>
+                    <div class="yt-case__glow"></div>
+                    <div class="yt-case__rays"></div>
+                    <div class="yt-case__body">
+                        <img data-part="handle" src="@(caseDir)handle.webp?v=4" width="369" height="424" style="@At(117, 78, 369)" alt="" />
+                        <div class="yt-case__shell" data-shell></div>
+                        <img data-part="lid" src="@(caseDir)lid.webp?v=4" width="851" height="577" style="@At(33, 261, 851)" alt="" />
+                        <img data-part="inner" src="@(caseDir)inner.webp?v=4" width="889" height="195" style="@At(205, 700, 889)" alt="" />
+                        <div class="yt-case__light" data-light></div>
+                        @foreach (var p in packs)
+                        {
+                            <img data-pack data-delay="@p.Delay" src="@(caseDir)@(p.File).webp?v=4" width="@p.W" height="@p.H" style="@At(p.X, p.Y, p.W)" alt="" />
+                        }
+                        <img data-part="front" src="@(caseDir)basefront.webp?v=4" width="929" height="468" style="@At(187, 782, 929)" fetchpriority="high" alt="" />
+                    </div>
+                    @foreach (var p in bits)
+                    {
+                        <img data-bit data-delay="@p.Delay" src="@(caseDir)@(p.File).webp?v=4" width="@p.W" height="@p.H" style="@At(p.X, p.Y, p.W)" alt="" />
+                    }
+                    <img data-plane src="@(caseDir)plane.webp?v=4" width="434" height="141" style="@At(782, 55, 434)" alt="" />
+                </div>
+                <script>/* start closed, before first paint */
+                    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('[data-case]').classList.add('is-closed');</script>
+            </div>
+            <div class="yt-container yt-hero__foot">
+                <button type="button" class="yt-hero__replay" data-replay hidden>@L("Open it again", "افتحها كمان مرة")</button>
+            </div>
+        </section>
+        <section class="yt-stopsband">
+            <nav class="yt-container yt-stops" aria-label="@L("Shop snacks by destination", "تسوّق حسب الوجهة")">
+                @foreach (var d in destinations)
+                {
+                    <a href="@Url.Content("~/" + d.Path)" class="yt-stop">@d.Name<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                }
+            </nav>
+        </section>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
+        @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "HomepageText" })
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
+        @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeProducts })
+        @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
+        <partial name="_YumtripOccasions" />
+        <partial name="_YumtripHelp" />
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBottom })
+    </div>
+</div>
+<script src="~/Themes/Yumtrip/Content/js/homepage.js" asp-append-version="true" asp-location="Footer"></script>
+<script src="~/Themes/Yumtrip/Content/js/snackboxes.js" asp-append-version="true" asp-location="Footer"></script>

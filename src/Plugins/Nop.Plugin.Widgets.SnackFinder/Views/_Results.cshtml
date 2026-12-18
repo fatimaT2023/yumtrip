@@ -1,0 +1,30 @@
+@model ResultsModel
+@{ const string R = SnackFinderDefaults.Resources + "."; }
+@if (Model.Products.Count == 0)
+{
+    <p class="sf-note">@T(R + "Empty")</p>
+}
+else
+{
+    <div class="sf-results__head">
+        <div>
+            <h3>@T(R + "Found")</h3>
+            @if (!Model.IsExact)
+            {
+                <p class="sf-note">@T(R + "Closest")</p>
+            }
+        </div>
+        @if (Model.HasMore)
+        {
+            <button type="button" class="button-2 sf-more" data-page="@Model.NextPage">@T(R + "More")</button>
+        }
+    </div>
+    <div class="product-grid sf-grid">
+        <div class="item-grid">
+            @foreach (var item in Model.Products)
+            {
+                <div class="item-box">@await Html.PartialAsync("_ProductBox", item)</div>
+            }
+        </div>
+    </div>
+}

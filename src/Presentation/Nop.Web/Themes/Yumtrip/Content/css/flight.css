@@ -1,0 +1,235 @@
+/* Yumtrip campaign. A tactile travel scene, with a compact, usable store header. */
+:root {
+  --yt-flight-paper: #fff5e5;
+  --yt-flight-mint: #f1edf6;
+  --yt-flight-ink: #301550;
+  --yt-flight-pink: #ff4d85;
+  --yt-flight-display: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+}
+
+/* Native details keep the two header menus usable without JavaScript. */
+.yt-header { background: var(--yt-flight-paper); backdrop-filter: none; }
+.yt-announcement { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 32px; padding: 6px 20px; background: #301550; color: #fff5e5; font-size: 11px; line-height: 1.6; }
+.yt-announcement .yt-i { width: 15px; height: 15px; }
+.yt-announcement strong { font-weight: 500; border-inline-start: 1px solid #ffffff50; margin-inline-start: 15px; padding-inline-start: 15px; }
+.yt-header .yt-mainbar__inner { grid-template-columns: auto 1fr auto; min-height: 84px; gap: 35px; }
+.yt-header .yt-logo__mark { width: 34px !important; height: 34px !important; }
+.yt-header .yt-logo__text { font-size: 28px; }
+.yt-flight-nav { display: flex; align-items: center; justify-content: center; gap: 30px; color: #301550; font-size: 13px; font-weight: 600; }
+.yt-flight-nav a, .yt-flight-nav summary { white-space: nowrap; }
+.yt-shop-menu, .yt-locale { position: relative; }
+.yt-shop-menu summary, .yt-locale summary { display: flex; align-items: center; justify-content: center; gap: 7px; list-style: none; cursor: pointer; min-height: 44px; }
+.yt-shop-menu summary::-webkit-details-marker, .yt-locale summary::-webkit-details-marker { display: none; }
+.yt-shop-menu summary .yt-i { width: 15px; height: 15px; transition: rotate .2s; }
+.yt-shop-menu[open] summary .yt-i { rotate: 180deg; }
+.yt-flight-nav__link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.yt-flight-nav__link > span { width: 5px; height: 5px; background: #ba2851; border-radius: 50%; }
+.yt-flight-nav__link:hover { color: #a9224a; }
+.yt-shop-menu__panel { position: absolute; top: calc(100% + 12px); inset-inline-start: -20px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 440px; padding: 14px; background: #fff5e5; border: 1px solid #e2dee7; border-radius: 18px; box-shadow: 0 20px 45px #30155020; }
+.yt-shop-menu__panel a { padding: 16px; border-radius: 10px; color: #301550; }
+.yt-shop-menu__panel a:hover { background: #f1edf6; }
+.yt-shop-menu__panel a span { display: block; font-size: 11px; font-weight: 400; color: #5c5367; margin-top: 6px; }
+.yt-header .yt-actions { display: flex; gap: 3px; align-items: center; }
+.yt-header .yt-locale { margin-inline: 4px 9px; }
+.yt-locale summary { font-size: 11px; font-weight: 700; padding-inline: 6px; }
+.yt-locale summary .yt-i { width: 17px; height: 17px; }
+.yt-locale__panel { position: absolute; top: calc(100% + 12px); inset-inline-end: 0; width: 235px; padding: 20px; border-radius: 16px; border: 1px solid #e2dee7; box-shadow: 0 20px 45px #30155020; background: #fff5e5; }
+.yt-locale__panel p { text-align: start; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+.yt-header .yt-locale .header-selectors-wrapper { display: flex !important; flex-direction: column; gap: 10px; }
+.yt-header .yt-locale .header-selectors-wrapper select { width: 100% !important; max-width: 100%; height: 42px !important; }
+.yt-header .header-links a.ico-account, .yt-header .header-links a.ico-logout, .yt-header .header-links a.ico-inbox, .yt-header .header-links a.ico-wishlist, .yt-header .header-links a.ico-login { font-size: 0 !important; width: 40px; height: 42px; padding: 0 !important; justify-content: center; gap: 0; }
+.yt-header .header-links a.ico-cart { height: 44px; width: 50px; justify-content: center; padding: 0 !important; }
+.yt-header .header-links ul { gap: 1px; }
+.yt-header .header-links .wishlist-qty, .yt-header .header-links .cart-qty { font-size: 10px !important; min-width: 16px; height: 16px; line-height: 16px !important; }
+.yt-header .yt-search-toggle { width: 38px; }
+.yt-header .yt-searchbar { background: #fff5e5; }
+.yt-header :focus-visible { outline: 3px solid #a9224a; outline-offset: 3px; }
+
+/* The visual has its own palette; OS dark mode never changes the campaign art. */
+.yt-flight { --destination-wash: #dfd3ec; position: relative; isolation: isolate; margin-inline: calc(50% - 50vw); padding: 22px 0 18px; background: var(--yt-flight-mint); color: var(--yt-flight-ink); text-align: start; overflow: clip; }
+.yt-flight[data-destination="AM"] { --destination-wash: #ffe2bf; }
+.yt-flight[data-destination="EU"] { --destination-wash: #efdfef; }
+.yt-flight[data-destination="AR"] { --destination-wash: #f3e6c5; }
+.yt-flight .yt-container { width: min(1280px, 100% - 64px) !important; }
+.yt-flight__main { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: 12px; min-height: 510px; }
+.yt-flight__copy { position: relative; z-index: 3; padding-block: 24px 35px; }
+.yt-flight__intro { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin: 0 0 20px; }
+.yt-flight__intro .yt-i { width: 17px; height: 17px; color: #ae244b; }
+.yt-flight h1 { font-family: var(--yt-flight-display); font-size: clamp(60px, 6.3vw, 88px); font-weight: 800; letter-spacing: -.055em; line-height: .99; color: #301550; margin: 0 0 24px; }
+.yt-flight__lead { max-width: 395px; color: #52475f; font-size: 15px; line-height: 1.85; margin: 0 0 26px; }
+.yt-flight__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.yt-flight__cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 54px; padding: 0 23px; background: #ff4d85; border: 1px solid #301550; border-radius: 8px; box-shadow: 3px 4px 0 #301550; color: #190a2a; font-size: 15px; font-weight: 800; transition: translate .2s, box-shadow .2s, background .2s; }
+.yt-flight__cta:hover { color: #301550; background: #ff7c9f; box-shadow: 1px 2px 0 #301550; translate: 2px 2px; }
+.yt-flight__cta .yt-i { width: 22px; height: 22px; }
+.yt-flight__secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #30155050; }
+.yt-flight__secondary:hover { border-color: #301550; }
+.yt-flight__secondary .yt-i { width: 16px; height: 16px; }
+.yt-flight__assurance { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 28px; color: #5d5269; font-size: 10px; }
+.yt-flight__assurance > span { display: inline-flex; align-items: center; gap: 6px; }
+.yt-flight__assurance .yt-i { width: 15px; height: 15px; }
+.yt-flight__scene { position: relative; z-index: 1; height: 510px; direction: ltr; }
+.yt-flight__orbit { position: absolute; top: 45px; left: 42px; width: 480px; height: 435px; border-radius: 50%; background: var(--destination-wash); rotate: -20deg; transition: background .3s; }
+.yt-flight__route { position: absolute; left: -40px; top: 0; width: calc(100% + 70px); height: 100%; overflow: visible; }
+.yt-flight__route path { fill: none; stroke: #716480; stroke-width: 1.2; stroke-dasharray: 5 8; opacity: .55; }
+.yt-flight__route circle { fill: #e34d78; }
+.yt-flight__suitcase { position: absolute; z-index: 2; width: 540px; height: 540px; max-width: none; object-fit: contain; top: -15px; left: -3px; filter: drop-shadow(0 20px 14px #30155012); }
+.yt-flight__tag { position: absolute; z-index: 3; top: 48px; left: -32px; display: flex; align-items: center; gap: 9px; padding: 12px 15px; color: #301550; background: #ffc847; border: 1px solid #301550; box-shadow: 2px 3px 0 #301550; border-radius: 4px 13px 13px 4px; rotate: -9deg; font-size: 11px; line-height: 1.5; }
+.yt-flight__tag::before { content: ""; position: absolute; width: 7px; height: 7px; border: 1px solid #301550; border-radius: 50%; left: 7px; top: 50%; translate: 0 -50%; background: #f1edf6; }
+.yt-flight__tag > .yt-i { width: 27px; height: 27px; margin-left: 7px; }
+.yt-flight__tag strong { display: block; font-weight: 800; font-size: 14px; }
+.yt-flight__boarding { position: absolute; z-index: 3; bottom: 20px; right: -12px; width: 210px; padding: 14px 18px; rotate: 7deg; color: #301550; background: #fff5e5; border-radius: 7px; box-shadow: 0 6px 24px #30155018; }
+.yt-flight__boarding::after, .yt-flight__boarding::before { content: ""; position: absolute; top: 76%; width: 12px; height: 12px; background: #f1edf6; border-radius: 50%; }
+.yt-flight__boarding::before { left: -6px; }
+.yt-flight__boarding::after { right: -6px; }
+.yt-flight__boarding-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; letter-spacing: -.5px; font-size: 12px; }
+.yt-flight__boarding-top .yt-i { width: 16px; height: 16px; }
+.yt-flight__boarding-route { display: flex; align-items: center; gap: 12px; padding-block: 12px 13px; border-bottom: 1px dashed #30155035; }
+.yt-flight__boarding-route > span:first-child, .yt-flight__boarding-route > strong { font-family: var(--yt-flight-display); font-size: 26px; font-weight: 800; }
+.yt-flight__boarding-route > strong { color: #af244b; }
+.yt-flight__boarding-line { flex: 1; position: relative; height: 1px; background: #30155040; }
+.yt-flight__boarding-line svg { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 19px; height: 19px; fill: #fff5e5; stroke: #301550; stroke-width: 1.5; rotate: 42deg; }
+.yt-flight__boarding-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; font-size: 9px; color: #5d5269; }
+.yt-flight__boarding-bottom strong { color: #301550; font-size: 13px; display: block; margin-top: 3px; }
+.yt-flight__barcode { width: 52px; height: 27px; background: repeating-linear-gradient(90deg, #301550 0 1px, transparent 1px 3px, #301550 3px 6px, transparent 6px 8px); }
+.yt-flight__destinations { display: grid; grid-template-columns: 155px 1fr; align-items: center; border: 1px solid #d8d1df; border-radius: 14px; background: #fff5e5; box-shadow: 0 6px 0 #e0d9e7; position: relative; z-index: 4; }
+.yt-flight__destination-label { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 14px; line-height: 1.3; }
+.yt-flight__destination-label > .yt-i { width: 28px; height: 28px; }
+.yt-flight__destination-label strong { display: block; font-weight: 800; }
+.yt-flight__destinations-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 13px 10px 13px 0; gap: 3px; }
+.yt-flight__destination { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-inline-start: 1px solid #e0dbe6; color: #301550; border-radius: 0; transition: background .2s; }
+.yt-flight__destination:hover, .yt-flight__destination.is-previewed { background: #ece5f4; border-radius: 8px; }
+.yt-flight__destination-code { width: 32px; height: 32px; flex: none; display: grid; place-items: center; font-family: var(--yt-flight-display); font-size: 12px; font-weight: 700; border: 1px solid #c0b6cb; border-radius: 50%; background: #e3d8ef; }
+.yt-flight__destination[data-flight-destination="AM"] .yt-flight__destination-code { background: #ffe7ce; border-color: #dcc0a6; }
+.yt-flight__destination[data-flight-destination="EU"] .yt-flight__destination-code { background: #f0e0ef; border-color: #d2b7d0; }
+.yt-flight__destination[data-flight-destination="AR"] .yt-flight__destination-code { background: #f3e7c7; border-color: #d1c291; }
+.yt-flight__destination strong { display: block; font-size: 12px; font-weight: 800; }
+.yt-flight__destination small { display: block; font-size: 9px; line-height: 1.5; color: #5d5269; margin-top: 4px; }
+.yt-flight__destination > .yt-i { width: 14px; height: 14px; margin-inline-start: auto; flex: none; }
+.yt-flight__caption { color: #5d5269; font-size: 10px; text-align: end; margin: 15px 6px 0; min-height: 16px; }
+.yt-flight :focus-visible { outline: 3px solid #a9224a; outline-offset: 4px; }
+.html-home-page .yt-perks { margin-top: 28px; box-shadow: none; background: transparent; border: 0; padding-block: 5px; }
+.html-home-page .yt-perk { padding: 16px; }
+.html-home-page .yt-perk__icon { background: #f4eadd; }
+
+html[dir="rtl"] .yt-flight h1 { font-family: "Cairo", sans-serif; letter-spacing: -.035em; font-size: clamp(56px, 6vw, 80px); line-height: 1.25; }
+html[dir="rtl"] .yt-flight__lead { line-height: 1.9; font-size: 16px; }
+html[dir="rtl"] .yt-flight__destinations-nav { padding: 13px 0 13px 10px; }
+html[dir="rtl"] :is(.yt-flight__cta, .yt-flight__destination) > .yt-i { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .yt-flight__suitcase { animation: yt-flight-unpack .85s cubic-bezier(.2,.7,.2,1) both; }
+  .yt-flight__boarding { animation: yt-flight-ticket .7s .15s ease-out both; }
+  @keyframes yt-flight-unpack { from { opacity: 0; translate: 0 20px; rotate: -3deg; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+  @keyframes yt-flight-ticket { from { opacity: 0; translate: 16px 0; } to { opacity: 1; translate: 0 0; } }
+}
+
+@media (max-width: 1150px) {
+  .yt-header .yt-mainbar__inner { gap: 18px; }
+  .yt-flight-nav { gap: 20px; font-size: 12px; }
+  .yt-flight__main { min-height: 475px; }
+  .yt-flight__scene { height: 475px; }
+  .yt-flight__suitcase { width: 490px; height: 490px; top: 0; left: -30px; }
+  .yt-flight__orbit { width: 400px; height: 390px; left: 0; }
+  .yt-flight__boarding { right: -5px; width: 185px; }
+  .yt-flight__tag { left: -20px; top: 35px; }
+  .yt-flight__destination { gap: 7px; padding-inline: 8px; }
+  .yt-flight__destinations { grid-template-columns: 130px 1fr; }
+  .yt-flight__destination-code { width: 26px; height: 26px; font-size: 10px; }
+  .yt-flight__destination > .yt-i { display: none; }
+}
+@media (max-width: 900px) {
+  .yt-header .yt-mainbar__inner { grid-template-columns: auto 1fr; min-height: 72px; gap: 0 12px; padding: 12px 0 0; }
+  .yt-header .header-logo { grid-column: 1; grid-row: 1; }
+  .yt-header .yt-actions { grid-column: 2; grid-row: 1; justify-content: end; }
+  .yt-header .yt-actions .header-links-wrapper { grid-column: auto; grid-row: auto; }
+  .yt-header .yt-flight-nav { grid-column: 1 / -1; grid-row: 2; justify-content: start; gap: 25px; border-top: 1px solid #30155012; margin-top: 10px; }
+  .yt-header .yt-search-toggle { grid-column: auto; grid-row: auto; }
+  .yt-header .yt-locale .header-selectors-wrapper { display: flex !important; }
+  .yt-announcement { font-size: 10px; }
+  .yt-announcement strong { display: none; }
+  .yt-flight .yt-container { width: min(720px, 100% - 40px) !important; }
+  .yt-flight__main { grid-template-columns: 1fr 1fr; gap: 0; min-height: 410px; }
+  .yt-flight h1 { font-size: 58px; }
+  .yt-flight__lead { font-size: 13px; }
+  .yt-flight__scene { height: 410px; }
+  .yt-flight__suitcase { width: 100%; height: auto; aspect-ratio: 1; top: 50px; left: 0; }
+  .yt-flight__orbit { width: 90%; height: 300px; left: 5%; top: 60px; }
+  .yt-flight__tag { top: 2px; left: 8px; scale: .7; transform-origin: left center; }
+  .yt-flight__boarding { bottom: 5px; width: 160px; right: -10px; padding: 11px 14px; }
+  .yt-flight__boarding-route { padding-block: 9px; }
+  .yt-flight__boarding-route > span:first-child, .yt-flight__boarding-route > strong { font-size: 23px; }
+  .yt-flight__actions { gap: 13px; }
+  .yt-flight__secondary { font-size: 11px; }
+  .yt-flight__assurance { gap: 10px; margin-top: 20px; }
+  .yt-flight__destinations { grid-template-columns: 1fr; }
+  .yt-flight__destination-label { display: none; }
+  .yt-flight__destinations-nav { padding: 9px; }
+  html[dir="rtl"] .yt-flight__destinations-nav { padding: 9px; }
+  .yt-flight__destination:first-child { border-inline-start: 0; }
+  html[dir="rtl"] .yt-flight h1 { font-size: 52px; }
+}
+@media (max-width: 600px) {
+  .yt-header .yt-mainbar__inner { width: calc(100% - 32px) !important; gap: 0 8px; }
+  .yt-header .yt-logo { gap: 5px; }
+  .yt-header .yt-logo__mark { width: 28px !important; height: 28px !important; }
+  .yt-header .yt-logo__text { font-size: 24px; }
+  .yt-header .yt-locale { margin-inline: 0 3px; }
+  .yt-header .yt-locale summary .yt-i { display: none; }
+  .yt-header .yt-search-toggle { width: 30px; }
+  .yt-header .header-links a.ico-logout, .yt-header .header-links a.ico-inbox, .yt-header .header-links li:has(a.ico-logout), .yt-header .header-links li:has(a.ico-inbox), .yt-header .header-links li:has(a.ico-wishlist) { display: none !important; }
+  .yt-header .header-links a.ico-account, .yt-header .header-links a.ico-login { width: 32px; }
+  .yt-header .header-links a.ico-cart { width: 42px; height: 40px; }
+  .yt-header .yt-flight-nav { font-size: 12px; gap: 26px; }
+  .yt-shop-menu__panel { width: min(340px, calc(100vw - 32px)); inset-inline-start: 0; grid-template-columns: 1fr; }
+  .yt-shop-menu__panel a { padding: 12px; }
+  .yt-shop-menu__panel a span { margin-top: 4px; }
+  .yt-header .yt-mainbar #topcartlink { margin: 0 !important; }
+  .yt-flight { padding-top: 7px; }
+  .yt-flight .yt-container { width: calc(100% - 40px) !important; }
+  .yt-flight__main { display: flex; flex-direction: column; align-items: stretch; }
+  .yt-flight__copy { padding: 25px 0 0; }
+  .yt-flight__intro { margin-bottom: 15px; font-size: 11px; }
+  .yt-flight h1 { font-size: clamp(53px, 12vw, 70px); line-height: 1; margin-bottom: 16px; }
+  .yt-flight__lead { max-width: 390px; margin-bottom: 20px; font-size: 13px; line-height: 1.8; }
+  .yt-flight__actions { gap: 15px; }
+  .yt-flight__cta { min-height: 48px; padding-inline: 18px; gap: 23px; font-size: 14px; }
+  .yt-flight__secondary { font-size: 11px; }
+  .yt-flight__secondary .yt-i { width: 14px; }
+  .yt-flight__assurance { margin-top: 21px; font-size: 9px; gap: 16px; }
+  .yt-flight__scene { height: 360px; width: 350px; max-width: 100%; margin-inline: auto; margin-top: 9px; }
+  .yt-flight__suitcase { width: 100%; height: auto; aspect-ratio: 1; left: 0; top: 4px; }
+  .yt-flight__orbit { width: 290px; height: 285px; left: 22px; top: 35px; }
+  .yt-flight__route { width: 100%; left: 0; }
+  .yt-flight__tag { top: 20px; left: -3px; scale: .7; }
+  .yt-flight__boarding { right: -2px; bottom: 10px; width: 146px; rotate: 5deg; }
+  .yt-flight__boarding-route > span:first-child, .yt-flight__boarding-route > strong { font-size: 20px; }
+  .yt-flight__boarding-bottom { font-size: 8px; }
+  .yt-flight__boarding-bottom strong { font-size: 11px; }
+  .yt-flight__barcode { width: 42px; height: 22px; }
+  .yt-flight__destinations-nav { grid-template-columns: 1fr 1fr; padding: 8px; gap: 3px; }
+  .yt-flight__destination { padding: 12px 9px; border: 0; min-height: 65px; gap: 9px; }
+  .yt-flight__destination strong { font-size: 12px; }
+  .yt-flight__destination small { font-size: 9px; }
+  .yt-flight__destination-code { width: 29px; height: 29px; font-size: 11px; }
+  .yt-flight__caption { font-size: 10px; margin-top: 12px; text-align: center; }
+  .html-home-page .yt-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 12px; }
+  .html-home-page .yt-perk { padding: 12px 6px; border: 0; }
+  .html-home-page .yt-perk__icon { display: none; }
+  .html-home-page .yt-perk strong { font-size: 11px; }
+  .html-home-page .yt-perk small { font-size: 9px; }
+  html[dir="rtl"] .yt-flight h1 { font-size: clamp(48px, 11vw, 65px); line-height: 1.2; letter-spacing: 0; }
+  html[dir="rtl"] .yt-flight__lead { font-size: 14px; line-height: 1.9; }
+}
+@media (max-width: 360px) {
+  .yt-header .yt-logo__text { font-size: 21px; }
+  .yt-header .yt-logo__mark { width: 24px !important; height: 24px !important; }
+  .yt-header .yt-flight-nav { gap: 18px; font-size: 11px; }
+  .yt-header .yt-locale summary { font-size: 10px; padding-inline: 3px; }
+  .yt-flight__suitcase { width: 100%; height: auto; left: 0; }
+  .yt-flight__scene { height: 325px; }
+  .yt-flight__orbit { width: 265px; height: 265px; left: 0; }
+  .yt-flight__actions { gap: 12px; }
+  .yt-flight__secondary { font-size: 10px; }
+  .yt-flight__assurance { gap: 10px; font-size: 8px; }
+  .yt-flight__destination { gap: 6px; padding-inline: 5px; }
+}
