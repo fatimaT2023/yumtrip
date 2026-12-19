@@ -1,0 +1,64 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+    const string R = InviteFriendsDefaults.Resources + ".";
+}
+<form action="@Url.RouteUrl(InviteFriendsDefaults.ConfigureRoute)" method="post">
+    @Html.AntiForgeryToken()
+    <section class="content"><div class="container-fluid"><div class="cards-group">
+        <div class="card card-default">
+            <div class="card-header">@T(R + "Admin.Settings")</div>
+            <div class="card-body">
+                @if (!Model.RewardPointsOn)
+                {
+                    <div class="alert alert-warning">@T(R + "Admin.PointsOff")</div>
+                }
+                <div class="form-group row">
+                    <div class="col-md-3 col-form-label"><label for="enabled">@T(R + "Admin.Enabled")</label></div>
+                    <div class="col-md-9">
+                        <input type="checkbox" id="enabled" name="enabled" value="true" checked="@Model.Enabled" />
+                        <small class="form-text text-muted">@T(R + "Admin.Enabled.Hint")</small>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3 col-form-label"><label for="points">@T(R + "Admin.Points")</label></div>
+                    <div class="col-md-9">
+                        <input class="form-control" style="max-width: 160px" type="number" step="1" min="1" max="@InviteFriendsDefaults.MaxPoints" required id="points" name="points" value="@Model.Points.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <small class="form-text text-muted">@string.Format(T(R + "Admin.Worth").Text, Model.Points, Model.Worth). @T(R + "Admin.Points.Hint")</small>
+                    </div>
+                </div>
+                <button type="submit" name="save" class="btn btn-primary">@T("Admin.Common.Save")</button>
+            </div>
+        </div>
+        <div class="card card-default">
+            <div class="card-header">@T(R + "Admin.Recent")</div>
+            <div class="card-body">
+                @if (Model.Referrals.Count == 0)
+                {
+                    <p class="mb-0">@T(R + "Admin.None")</p>
+                }
+                else
+                {
+                    <div class="table-responsive"><table class="table table-sm table-striped">
+                        <thead><tr><th>@T(R + "Admin.Inviter")</th><th>@T(R + "Admin.Friend")</th><th>@T(R + "Admin.Date")</th><th>@T(R + "Admin.Status")</th><th>@T(R + "Admin.Order")</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Referrals)
+                            {
+                                <tr>
+                                    <td><a href="@Url.Content($"~/Admin/Customer/Edit/{row.InviterId}")">@(row.Inviter ?? row.InviterId.ToString())</a></td>
+                                    <td><a href="@Url.Content($"~/Admin/Customer/Edit/{row.FriendId}")">@(row.Friend ?? row.FriendId.ToString())</a></td>
+                                    <td>@row.Date</td>
+                                    <td>@string.Format(T(R + "Admin.Status." + row.Status).Text, row.Points)</td>
+                                    <td>@if (row.OrderId != null)
+                                    {
+                                        <a href="@Url.Content($"~/Admin/Order/Edit/{row.OrderId}")">#@row.OrderNumber</a>
+                                    }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table></div>
+                }
+            </div>
+        </div>
+    </div></div></section>
+</form>

@@ -1,9 +1,87 @@
+@using Nop.Core.Domain.Catalog
+@inject Nop.Services.Plugins.IPluginService pluginService
+@inject Nop.Services.Configuration.ISettingService settingService
+@inject Nop.Data.INopDataProvider dataProvider
+@inject Nop.Services.Catalog.IProductService productService
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject Nop.Services.Seo.IUrlRecordService urlRecordService
+@inject Nop.Services.Media.IPictureService pictureService
+@inject Nop.Services.Catalog.IProductTagService productTagService
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment env
+@functions {
+    class BundleRow { public int Id { get; set; } public int ParentProductId { get; set; } }
+    class BundleItemRow { public int ProductId { get; set; } }
+}
 @{
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     string L(string en, string arabic) => ar ? arabic : en;
     var real = Url.Content("~/Themes/Yumtrip/Content/images/real/");
     var movie = Url.Content("~/Themes/Yumtrip/Content/images/movie/");
+
+    // Movie night shows the "Movie Night Snacks" bundle of the Product Bundles plugin: its products, in its order.
+    // Without the plugin, or with the bundle unpublished, the section goes back to its general text and picture.
+    var snacks = new List<(string Name, string Picture, bool Cut)>();
+    string bundleUrl = null;
+    if (await pluginService.GetPluginDescriptorBySystemNameAsync<Nop.Services.Plugins.IPlugin>("NeoSmar.Plugin.ProductBundles", Nop.Services.Plugins.LoadPluginsMode.InstalledOnly) != null
+        && await settingService.GetSettingByKeyAsync<bool>("neosmarproductbundlessettings.enabled"))
+    {
+        var bundle = (await dataProvider.QueryAsync<BundleRow>("SELECT TOP 1 Id, ParentProductId FROM NS_ProductBundle WHERE Name LIKE 'Movie Night%' AND Published = 1 AND (StartDateUtc IS NULL OR StartDateUtc <= GETUTCDATE()) AND (EndDateUtc IS NULL OR EndDateUtc >= GETUTCDATE()) AND ISNULL(CustomerRoleIds, '') = '' ORDER BY DisplayOrder, Id")).FirstOrDefault();
+        if (bundle != null)
+        {
+            var ids = (await dataProvider.QueryAsync<BundleItemRow>($"SELECT ProductId FROM NS_ProductBundleItem WHERE BundleId = {bundle.Id} ORDER BY DisplayOrder, Id")).Select(item => item.ProductId).Prepend(bundle.ParentProductId).ToArray();
+            var products = (await productService.GetProductsByIdsAsync(ids)).Where(product => product.Published && !product.Deleted).ToList();
+            if (products.Count > 1 && products[0].Id == bundle.ParentProductId)
+            {
+                foreach (var product in products)
+                {
+                    // pack-<picture id>.webp is the product's own picture without its background; a product with a new picture shows the picture itself
+                    var pictureId = (await productService.GetProductPicturesByProductIdAsync(product.Id)).FirstOrDefault()?.PictureId ?? 0;
+                    var cut = System.IO.File.Exists(System.IO.Path.Combine(env.ContentRootPath, "Themes", "Yumtrip", "Content", "images", "movie", $"pack-{pictureId}.webp"));
+                    snacks.Add((await localizationService.GetLocalizedAsync(product, x => x.Name), cut ? $"{movie}pack-{pictureId}.webp" : await pictureService.GetPictureUrlAsync(pictureId, 415), cut));
+                }
+                bundleUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = await urlRecordService.GetSeNameAsync(products[0]) }) + $"#bundle-{bundle.Id}";
+            }
+        }
+    }
+    // "What are you in the mood for?": each card is a product tag, so its name, text and products are edited in the admin area
+    // (Catalog > Product tags). A group whose tag is removed or empty is not shown. The pictures are made from our own product photos.
+    var moodArt = Url.Content("~/Themes/Yumtrip/Content/images/moods/");
+    var moods = new List<(string Key, string Url, string Name, string Text)>();
+    foreach (var (key, slug) in new[] { ("sweet", "something-sweet"), ("heat", "turn-up-the-heat"), ("home", "taste-of-home") })
+    {
+        var record = await urlRecordService.GetBySlugAsync(slug);
+        var tag = record is { IsActive: true, EntityName: nameof(ProductTag) } ? await productTagService.GetProductTagByIdAsync(record.EntityId) : null;
+        if (tag == null)
+            continue;
+        moods.Add((key, await NopUrl.RouteGenericUrlAsync<ProductTag>(new { SeName = slug }), await localizationService.GetLocalizedAsync(tag, x => x.Name), await localizationService.GetLocalizedAsync(tag, x => x.MetaDescription)));
+    }
+    var count = snacks.Count switch
+    {
+        2 => L("Two snacks", "سناكين"), 3 => L("Three snacks", "ثلاث سناكات"), 4 => L("Four snacks", "أربع سناكات"), 5 => L("Five snacks", "خمسة سناكات"), 6 => L("Six snacks", "ست سناكات"),
+        _ => L($"{snacks.Count} snacks", $"{snacks.Count} سناكات")
+    };
 }
+@if (bundleUrl != null)
+{
+<section class="yt-occasion" aria-labelledby="yt-occasion-title">
+    <div class="yt-occasion__photo">
+        <div class="yt-night" role="img" aria-label="@string.Join(L(", ", "، "), snacks.Select(snack => snack.Name))">
+            @foreach (var snack in snacks)
+            {
+                <img src="@snack.Picture" class="@(snack.Cut ? null : "is-photo")" loading="lazy" decoding="async" alt="" />
+            }
+        </div>
+    </div>
+    <div class="yt-occasion__copy">
+        <p class="yt-section-label">@L("Make a little occasion of it", "خلّيها مناسبة حلوة")</p>
+        <h2 id="yt-occasion-title">@L("Movie night?", "ليلة أفلام؟")<br />@L("Bring the good stuff.", "جيب السناكات الصح.")</h2>
+        <p>@count @L("for your night in. Add them all to your cart in one click.", "لسهرتك، أضفهم للسلة بكبسة.")</p>
+        <a class="yt-occasion__cta" href="@bundleUrl">@L("Shop Movie Night", "شوف تشكيلة السهرة")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+    </div>
+</section>
+}
+else
+{
 <section class="yt-occasion" aria-labelledby="yt-occasion-title">
     <div class="yt-occasion__photo"><div class="yt-movie">
         <img src="@(movie)night.webp?v=1" width="1400" height="933" loading="lazy" decoding="async" alt="@L("A pink snack box with popcorn, soda and cinema tickets, ready for a movie night", "بوكس سناكات وردي مع بوشار وكولا وتذاكر سينما، جاهز لليلة أفلام")" />
@@ -20,11 +98,20 @@
         <a class="yt-occasion__cta" href="#yt-home-picks">@L("Pick your favourites", "اختار سناكات السهرة")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
     </div>
 </section>
+}
+@if (moods.Count > 0)
+{
 <section class="yt-taste" aria-labelledby="yt-taste-title">
     <header class="yt-section-heading"><div><p class="yt-section-label">@L("Follow your cravings", "امشي ورا مزاجك")</p><h2 id="yt-taste-title">@L("What are you in the mood for?", "شو نفسك فيه اليوم؟")</h2></div><p>@L("No wrong turns. Just good snacks.", "كل الطرق بتوصل لسناك حلو.")</p></header>
-    <div class="yt-taste__grid">
-        <a class="yt-taste-card yt-taste-card--sweet" href="@Url.Content("~/search?q=chocolate")"><img src="@(real)chocolate.webp" width="1200" height="1800" loading="lazy" alt="" /><span><strong>@L("Something sweet", "إشي حلو")</strong><small>@L("Chocolate fixes & little treats", "شوكولاتة ولحظات حلوة")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
-        <a class="yt-taste-card yt-taste-card--spicy" href="@Url.Content("~/search?q=spicy")"><img src="@(real)tortilla.webp" width="1200" height="800" loading="lazy" alt="" /><span><strong>@L("Turn up the heat", "بدّي إشي حار")</strong><small>@L("For a bolder kind of snack break", "استراحة سناك بنكهة أقوى")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
-        <a class="yt-taste-card yt-taste-card--local" href="@Url.Content("~/arabic-snacks")"><img src="@(real)baklava.webp" width="1200" height="800" loading="lazy" alt="" /><span><strong>@L("A taste of home", "طعم من البيت")</strong><small>@L("Pistachio, dates & familiar favourites", "فستق، تمر ونكهات قريبة للقلب")</small></span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+    <div class="yt-moods">
+        @foreach (var mood in moods)
+        {
+            <a class="yt-mood yt-mood--@mood.Key" href="@mood.Url">
+                <span class="yt-mood__scene"><img src="@(moodArt)@(mood.Key).webp?v=1" width="1040" height="1000" loading="lazy" decoding="async" alt="" /></span>
+                <span class="yt-mood__text"><strong>@mood.Name</strong><small>@mood.Text</small></span>
+                <span class="yt-mood__go"><span>@L("See the snacks", "شوف السناكات")</span><svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+            </a>
+        }
     </div>
 </section>
+}

@@ -1,0 +1,9 @@
+@*Product pages can have a bundle, and the homepage and its own page have the snack finder: both get a "Save my mix" button (links.js)*@
+@{
+    const string R = SavedMixesDefaults.Resources + ".";
+    if (ViewContext.RouteData.Values["controller"]?.ToString() is not ("Product" or "Home" or "SnackFinderPublic"))
+        return;
+}
+<template id="ym-link"><a class="button-2 ym-link" href="@Url.RouteUrl(SavedMixesDefaults.Route + "New")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z" /></svg>@T(R + "SaveMine")</a></template>
+<link rel="stylesheet" href="~/Plugins/Widgets.SavedMixes/Content/mixes.css" asp-append-version="true" />
+<script src="~/Plugins/Widgets.SavedMixes/Content/links.js" asp-append-version="true" asp-location="Footer"></script>

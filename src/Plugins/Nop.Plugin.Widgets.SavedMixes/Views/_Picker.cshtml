@@ -1,0 +1,27 @@
+@model PickerModel
+@{ const string R = SavedMixesDefaults.Resources + "."; }
+@foreach (var item in Model.Products)
+{
+    <div class="ym-card" data-id="@item.ProductId">
+        <img src="@item.Picture" alt="" loading="lazy" decoding="async" />
+        <span class="ym-card__name">@item.Name</span>
+        <span class="ym-card__price">@item.Price</span>
+        @if (item.Buyable == 0)
+        {
+            <span class="ym-card__out">@T(R + "Out")</span>
+        }
+        else
+        {
+            <button type="button" class="ym-add" aria-label="@T(R + "Add") @item.Name"><span class="ym-add__off">@T(R + "Add")</span><span class="ym-add__on">@T(R + "InMix")</span></button>
+            <template>@await Html.PartialAsync(SavedMixesDefaults.ViewPath + "_Row.cshtml", item)</template>
+        }
+    </div>
+}
+@if (Model.Products.Count == 0)
+{
+    <p class="ym-none">@T(R + "NoResults")</p>
+}
+@if (Model.NextPage is { } next)
+{
+    <button type="button" class="button-2 ym-more" data-page="@next">@T(R + "ShowMore")</button>
+}

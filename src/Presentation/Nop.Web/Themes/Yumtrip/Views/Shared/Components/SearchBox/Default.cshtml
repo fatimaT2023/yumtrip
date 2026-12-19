@@ -1,0 +1,35 @@
+@model SearchBoxModel
+@*Yumtrip search box: the visitor's own last searches and popular snacks before typing, products while typing (search.js, shop.css section 19)*@
+@{
+    if (!Model.ShowSearchBox)
+        return;
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arText) => ar ? arText : en;
+
+    // words that are in the names of snacks we sell
+    var popular = ar
+        ? new[] { "ماتشا", "موتشي", "شوكولاتة", "فستق", "شيبس", "كوكيز" }
+        : new[] { "Matcha", "Mochi", "Chocolate", "Pistachio", "Chips", "Cookies" };
+}
+<form asp-route="@NopRouteNames.General.SEARCH" method="get" id="small-search-box-form"
+      data-min="@Model.SearchTermMinimumLength"
+      data-products="@(Model.AutoCompleteEnabled ? Url.RouteUrl(NopRouteNames.Ajax.PRODUCT_SEARCH_AUTOCOMPLETE) : null)"
+      data-history="@(Model.SearchHistoryEnabled ? Url.RouteUrl(NopRouteNames.Ajax.PRODUCT_SEARCH_HISTORY_AUTOCOMPLETE) : null)"
+      data-forget="@Url.RouteUrl(NopRouteNames.Ajax.DELETE_PRODUCT_SEARCH_TERMS)"
+      data-popular="@System.Text.Json.JsonSerializer.Serialize(popular)"
+      data-text-recent="@L("Your last searches", "آخر شي دوّرت عليه")"
+      data-text-popular="@L("Popular snacks", "سناكات مطلوبة")"
+      data-text-remove="@L("Remove", "احذف")"
+      data-text-all="@L("See all results", "شوف كل النتائج")"
+      data-text-none="@L("No snacks match that. Try one of these:", "ما لقينا سناك بهالاسم. جرّب واحد من هدول:")">
+    <input type="text" class="search-box-text" id="small-searchterms" autocomplete="off" name="q" enterkeyhint="search" placeholder="@L("Search for a snack", "دوّر على سناك")" aria-label="@L("Search for a snack", "دوّر على سناك")" />
+    @if (Model.ShowSearchBoxCategories)
+    {
+        <select asp-for="SearchCategoryId" name="cid" asp-items="Model.AvailableCategories" class="search-box-category"></select>
+    }
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SearchBoxBeforeSearchButton, additionalData = Model })
+    <button type="submit" class="button-1 search-box-button">@T("Search.Button")</button>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SearchBox, additionalData = Model })
+</form>
+<script src="~/Themes/Yumtrip/Content/js/search.js" asp-append-version="true" asp-location="Footer"></script>

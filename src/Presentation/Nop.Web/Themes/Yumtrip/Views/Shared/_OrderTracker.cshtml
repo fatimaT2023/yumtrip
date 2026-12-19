@@ -1,0 +1,105 @@
+@model (int OrderId, string Mode)
+@*Where an order is now, read from nopCommerce's own order status and shipments (nothing extra is stored):
+    1 received   the order exists
+    2 preparing  status Processing, or a shipment was created
+    3 on the way a shipment is marked as shipped (pickup orders: ready for pickup)
+    4 delivered  everything delivered, or status Complete
+  Mode: "full" (order page), "mini" (orders list, order completed), "home" (strip on the home page). Styles: shop.css section 23, refresh: order-track.js*@
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Shipping
+@inject Nop.Services.Orders.IOrderService trackOrders
+@inject Nop.Services.Shipping.IShipmentService trackShipments
+@inject Nop.Services.Helpers.IDateTimeHelper trackTime
+@{
+    var order = await trackOrders.GetOrderByIdAsync(Model.OrderId);
+    if (order == null || order.Deleted)
+        return;
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    async Task<string> When(DateTime? utc) => utc.HasValue ? (await trackTime.ConvertToUserTimeAsync(utc.Value, DateTimeKind.Utc)).ToString("d MMM, h:mm tt") : null;
+
+    var shipments = await trackShipments.GetShipmentsByOrderIdAsync(order.Id);
+    var ships = order.ShippingStatus != ShippingStatus.ShippingNotRequired;
+    var pickup = order.PickupInStore;
+    var cancelled = order.OrderStatus == OrderStatus.Cancelled;
+    var left = pickup ? shipments.Where(s => s.ReadyForPickupDateUtc.HasValue).Min(s => s.ReadyForPickupDateUtc) : shipments.Where(s => s.ShippedDateUtc.HasValue).Min(s => s.ShippedDateUtc);
+    var done = order.OrderStatus == OrderStatus.Complete || order.ShippingStatus == ShippingStatus.Delivered;
+    var stage = done ? 4 : left.HasValue ? 3 : order.OrderStatus == OrderStatus.Processing || shipments.Any() ? 2 : 1;
+    var arrived = order.ShippingStatus == ShippingStatus.Delivered ? shipments.Max(s => s.DeliveryDateUtc) : null;
+
+    var steps = new List<(int Stage, string Icon, string Name, string Date)>
+    {
+        (1, "i-check", L("Order received", "وصلنا طلبك"), await When(order.CreatedOnUtc)),
+        (2, "i-package", L("Preparing", "بتجهّز"), null)
+    };
+    if (ships)
+        steps.Add((3, pickup ? "i-map" : "i-truck", pickup ? L("Ready for pickup", "جاهز للاستلام") : L("Out for delivery", "مع التوصيل"), await When(left)));
+    steps.Add((4, "i-gift", !ships ? L("Complete", "اكتمل") : pickup ? L("Picked up", "استلمته") : L("Delivered", "وصلك"), await When(arrived)));
+
+    var (title, text) = cancelled ? (L("This order was cancelled", "هاد الطلب انلغى"), L("Nothing else will be sent for it.", "ما رح ينبعت إله إشي.")) : stage switch
+    {
+        1 => (L("We got your order", "وصلنا طلبك"), L("We will start packing it soon.", "رح نبلّش نجهّزه قريب.")),
+        2 => (L("Your order is being prepared", "طلبك هلأ بتجهّز"), L("Your snacks are going into the box.", "عم نرتّب سناكاتك بالصندوق.")),
+        3 when pickup => (L("Your order is ready for pickup", "طلبك جاهز للاستلام"), L("Come and get it whenever it suits you.", "مرّ خده وقت ما بناسبك.")),
+        3 => (L("Your order is out for delivery", "طلبك هلأ مع شب التوصيل"), order.ShippingStatus == ShippingStatus.PartiallyShipped ? L("Part of your order is on its way, the rest will follow.", "جزء من طلبك بالطريق، والباقي بلحقه.") : L("It is on its way to you.", "بالطريق لعندك.")),
+        _ when !ships => (L("Your order is complete", "طلبك اكتمل"), L("Thank you for choosing Yumtrip.", "شكرًا لأنك اخترت Yumtrip.")),
+        _ => (L("Your order has arrived", "وصلك طلبك"), L("Enjoy every bite.", "صحتين وعافية."))
+    };
+    // what the store typed in the shipment's tracking number: a courier number, or the delivery person's name and phone
+    var note = stage == 3 && !cancelled ? string.Join(", ", shipments.Where(s => s.ShippedDateUtc.HasValue && !s.DeliveryDateUtc.HasValue && !string.IsNullOrWhiteSpace(s.TrackingNumber)).Select(s => s.TrackingNumber.Trim()).Distinct()) : null;
+    var current = steps.FirstOrDefault(s => s.Stage == stage);
+    var place = steps.FindIndex(s => s.Stage == stage);
+    var url = Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = order.Id });
+}
+<section class="yt-track yt-track--@Model.Mode @(cancelled ? "is-cancelled" : null)" data-yt-track="@order.Id" data-live="@(Model.Mode == "full" && !cancelled && stage < 4 ? "1" : null)" style="--at: @((steps.Count > 1 ? (double)Math.Max(place, 0) / (steps.Count - 1) : 0).ToString("0.###", CultureInfo.InvariantCulture)); --n: @steps.Count" aria-label="@L("Order tracking", "تتبع الطلب")">
+    <div class="yt-track__now" aria-live="polite">
+        <span class="yt-track__badge" aria-hidden="true"><svg class="yt-i"><use href="#@(cancelled ? "i-tag" : current.Icon)" /></svg></span>
+        <div>
+            @if (Model.Mode != "mini")
+            {
+                <p class="yt-track__number">@L("Order", "طلب") <bdi>#@order.CustomOrderNumber</bdi></p>
+            }
+            @if (Model.Mode == "full")
+            {
+                <h2>@title</h2>
+            }
+            else
+            {
+                <p class="yt-track__title">@title</p>
+            }
+            @if (Model.Mode != "mini")
+            {
+                <p>@text</p>
+            }
+            @if (!string.IsNullOrEmpty(note))
+            {
+                <p class="yt-track__note">@L("Delivery details", "معلومات التوصيل"): <bdi>@note</bdi></p>
+            }
+        </div>
+        @if (Model.Mode == "home")
+        {
+            <a class="yt-track__go" href="@url">@L("Track order", "تتبّع الطلب")</a>
+        }
+    </div>
+    @if (!cancelled)
+    {
+        <ol class="yt-track__steps">
+            @foreach (var step in steps)
+            {
+                <li class="@(step.Stage < stage || stage == 4 ? "is-done" : step.Stage == stage ? "is-now" : null)" aria-current="@(step.Stage == stage ? "step" : null)">
+                    <span class="yt-track__dot" aria-hidden="true"><svg class="yt-i"><use href="#@(step.Stage < stage ? "i-check" : step.Icon)" /></svg></span>
+                    <span class="yt-track__name">@step.Name</span>
+                    @if (Model.Mode == "full" && step.Date != null)
+                    {
+                        <small>@step.Date</small>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</section>
+@if (Model.Mode == "full")
+{
+    <script src="~/Themes/Yumtrip/Content/js/order-track.js" asp-append-version="true" asp-location="Footer"></script>
+}

@@ -108,6 +108,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (added) { var p = product(m[1]); fly(p.img); confirmOn(pressed); show(p, response); pressed = null; }
         return result;
     };
+    // a whole bundle (bundle.js)
+    document.addEventListener('yt:added', function (e) { var d = e.detail; fly(d.product.img); confirmOn(d.button); show(d.product, d.response); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, { passive: true });

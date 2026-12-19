@@ -1,0 +1,21 @@
+@*Asks before signing out (logout.js, shop.css section 18). Without JavaScript the links still sign out directly.*@
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Services.Customers.ICustomerService customerService
+@{
+    if (!await customerService.IsRegisteredAsync(await workContext.GetCurrentCustomerAsync()))
+        return;
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arText) => ar ? arText : en;
+    var art = Url.Content("~/Themes/Yumtrip/Content/images/hero/case/");
+}
+<dialog id="yt-leave" class="yt-leave" aria-labelledby="yt-leave-title" aria-describedby="yt-leave-text">
+    <div class="yt-leave__bears" aria-hidden="true"><img src="@(art)bearred.webp" alt="" loading="lazy" /><img src="@(art)beargreen.webp" alt="" loading="lazy" /></div>
+    <h2 id="yt-leave-title">@L("Log out of your account?", "بدك تطلع من حسابك؟")</h2>
+    <p id="yt-leave-text">@L("Your cart stays saved for when you sign back in.", "سلتك بتضل محفوظة لما ترجع تدخل.")</p>
+    <div class="yt-leave__buttons">
+        <a class="yt-btn button-1" href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)">@L("Log out", "اطلع")</a>
+        <button type="button" class="button-2" autofocus>@L("Stay", "خلّيني هون")</button>
+    </div>
+</dialog>
+<script src="~/Themes/Yumtrip/Content/js/logout.js" asp-append-version="true" asp-location="Footer"></script>

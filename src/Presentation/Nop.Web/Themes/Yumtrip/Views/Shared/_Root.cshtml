@@ -22,5 +22,8 @@
     </main>
     @await Component.InvokeAsync(typeof(FooterViewComponent))
 </div>
+@{ await Html.RenderPartialAsync("_WelcomeOffer"); }
+@{ await Html.RenderPartialAsync("_LogoutConfirm"); }
+@{ await Html.RenderPartialAsync("_BundleSection"); }
 @await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
 @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

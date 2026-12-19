@@ -1,0 +1,63 @@
+/* Invite friends. Uses the Yumtrip theme variables when present. */
+.yi-page { --yi-edge: var(--tk-edge, #1b0833); --yi-ink: var(--sh-ink, #301550); --yi-mute: var(--sh-mute, #6b5a7d); --yi-panel: var(--sh-panel, #fff); --yi-soft: var(--sh-soft, #fff1dc); --yi-line: var(--sh-line, #e9ddef); --yi-field: var(--sh-field, #fffdf9); color: var(--yi-ink); text-align: start; }
+.yi-page .page-title { margin: 0 0 20px; padding: 0; border: 0; text-align: start; }
+.yi-page .page-title h1 { margin: 0; text-align: start; }
+.yi-page :is(p, dl, dd, dt, ol, ul) { margin: 0; padding: 0; }
+.yi-panel { overflow: hidden; border: 2px solid var(--yi-edge); border-radius: 26px; background: var(--yi-panel); box-shadow: 0 7px 0 var(--yi-edge); }
+.yi-share__top { padding: 22px 26px; border-bottom: 2px solid var(--yi-edge); background: #ffd456; }
+.yi-page .yi-share__top :is(h2, p) { color: #301550 !important; }
+.yi-page h2 { margin: 0 0 14px; color: var(--yi-ink); font-size: 23px; font-weight: 800; line-height: 1.35; text-align: start; }
+.yi-page .yi-share__top h2 { margin: 0; font-size: clamp(23px, 2.6vw, 31px); text-wrap: balance; }
+.yi-share__top p { margin-top: 6px; font-size: 16.5px; line-height: 1.6; }
+.yi-share__body { padding: 22px 26px 26px; }
+.yi-share__body label { display: block; margin: 0 0 8px; color: var(--yi-ink); font-size: 16px; font-weight: 700; text-align: start; }
+.yi-copy { display: flex; gap: 12px; margin: 0 0 18px; }
+.yi-page .yi-copy input { flex: 1 1 auto; box-sizing: border-box; min-width: 0; width: auto; height: 50px; margin: 0; padding: 8px 16px; border: 1.5px solid #8f78a8; border-radius: 15px; background: var(--yi-field); color: var(--yi-ink); font: inherit; font-size: 16px; text-align: left; text-overflow: ellipsis; }
+.yi-page .yi-copy input:focus { outline: 3px solid #8a4fd6; outline-offset: 1px; }
+.yi-page .yi-copy button { flex: none; width: auto; min-width: 128px; min-height: 50px; margin: 0; padding: 8px 20px !important; font-size: 16px !important; }
+.yi-page .yi-copy button.is-done { background: #c9f36b !important; color: #301550 !important; }
+.yi-page a.yi-whatsapp { display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; min-height: 52px; padding: 9px 26px; border: 2px solid var(--yi-edge); border-radius: 99px; background: #25d366; box-shadow: 0 5px 0 var(--yi-edge); color: #10231a !important; font-size: 17px; font-weight: 800; text-decoration: none; transition: translate .12s, box-shadow .12s; }
+.yi-page a.yi-whatsapp:hover { background: #3fe07c; }
+.yi-page a.yi-whatsapp:active { translate: 0 4px; box-shadow: 0 1px 0 var(--yi-edge); }
+.yi-page a:focus-visible { outline: 3px solid #8a4fd6; outline-offset: 3px; }
+.yi-whatsapp svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.yi-page .yi-hint { margin-top: 12px; color: var(--yi-mute); font-size: 15px; line-height: 1.65; }
+.yi-page .yi-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 32px 0 30px; border-block: 2px solid var(--yi-line); }
+.yi-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 15px 18px; }
+.yi-stats > div + div { border-inline-start: 2px solid var(--yi-line); }
+.yi-stats > div:first-child { padding-inline-start: 0; }
+.yi-page .yi-stats dt { color: var(--yi-mute); font-size: 15px; font-weight: 600; line-height: 1.45; }
+.yi-page .yi-stats dd { color: var(--yi-ink); font-size: 31px; font-weight: 800; line-height: 1.25; }
+.yi-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 44px; align-items: start; }
+.yi-page .yi-steps { display: grid; gap: 14px; list-style: none; counter-reset: yi; }
+.yi-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; counter-increment: yi; color: var(--yi-ink); font-size: 16px; line-height: 1.7; }
+.yi-steps li::before { content: counter(yi); display: grid; place-items: center; box-sizing: border-box; width: 32px; height: 32px; border: 1.5px solid var(--yi-edge); border-radius: 50%; background: #e2cfff; color: #301550; font-size: 15.5px; font-weight: 800; line-height: 1; }
+.yi-page .yi-rules { margin-top: 18px; padding: 14px 18px; border-radius: 16px; background: var(--yi-soft); color: var(--yi-ink); font-size: 15px; line-height: 1.75; }
+.yi-page .yi-none { color: var(--yi-mute); font-size: 16px; line-height: 1.7; }
+.yi-page .yi-list { list-style: none; }
+.yi-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1.5px dashed var(--yi-line); }
+.yi-list li > div { display: grid; gap: 1px; }
+.yi-list strong { color: var(--yi-ink); font-size: 16px; font-weight: 700; }
+.yi-list li > div span { color: var(--yi-mute); font-size: 14.5px; }
+.yi-state { flex: none; max-width: 55%; padding: 5px 13px; border-radius: 99px; background: var(--yi-soft); color: var(--yi-ink); font-size: 14.5px; font-weight: 700; line-height: 1.45; text-align: center; }
+.yi-state--rewarded { background: #c9f36b; color: #301550; }
+.yi-state--reversed { background: #ffd2dc; color: #6d0d28; }
+.yi-page a.yi-balance { display: inline-block; margin-top: 8px; padding: 8px 0; color: var(--yi-ink); font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1100px) { .yi-more { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .yi-share__top { padding: 18px 18px; }
+  .yi-share__body { padding: 18px 18px 22px; }
+  .yi-copy { flex-direction: column; }
+  .yi-page .yi-copy input { flex: none; width: 100%; font-size: 15px; }
+  .yi-page a.yi-whatsapp { width: 100%; }
+  .yi-stats > div { padding: 12px 10px; }
+  .yi-page .yi-stats dt { font-size: 13.5px; }
+  .yi-page .yi-stats dd { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .yi-page a.yi-whatsapp { transition: none; } }
+
+/* Night mode: the theme lightens every label, but these sit on light colours */
+html[data-yt-theme="dark"] .master-wrapper-content .yi-page #yi-copy:not(.is-done) { background: #3d2560 !important; color: #fff6e9 !important; }
+html[data-yt-theme="dark"] .master-wrapper-content .yi-page #yi-copy span { color: inherit !important; }
+html[data-yt-theme="dark"] .master-wrapper-content .yi-page .yi-list .yi-state--rewarded { color: #301550 !important; }
+html[data-yt-theme="dark"] .master-wrapper-content .yi-page .yi-list .yi-state--reversed { color: #6d0d28 !important; }

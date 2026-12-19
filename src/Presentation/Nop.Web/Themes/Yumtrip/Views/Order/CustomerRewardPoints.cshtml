@@ -1,0 +1,199 @@
+@model CustomerRewardPointsModel
+@*My account > Reward points: balance, how points work (read from the store's own settings) and the history as rows. Styles: shop.css section 24*@
+@using System.Text.RegularExpressions
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Core.IStoreContext storeContext
+@inject Nop.Core.Domain.Customers.RewardPointsSettings pointsSettings
+@inject Nop.Services.Orders.IRewardPointService pointService
+@inject Nop.Services.Orders.IOrderService orderService
+@inject Nop.Services.Orders.IOrderTotalCalculationService totals
+@inject Nop.Services.Catalog.IPriceFormatter priceFormatter
+@inject Nop.Services.Directory.ICurrencyService currencyService
+@inject Nop.Services.Configuration.ISettingService settingService
+@inject Nop.Services.Localization.ILocalizationService texts
+@inject Nop.Services.Localization.ILanguageService languages
+@inject Nop.Services.Helpers.IDateTimeHelper time
+@{
+    Layout = "_ColumnsTwo";
+    NopHtml.AddTitleParts(T("PageTitle.Account").Text);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-reward-points-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    string Day(DateTime date) => date.ToString("d MMM yyyy");
+    async Task<string> Local(DateTime utc) => Day(await time.ConvertToUserTimeAsync(utc, DateTimeKind.Utc));
+    var currency = await workContext.GetWorkingCurrencyAsync();
+    async Task<string> Price(decimal primary) => await priceFormatter.FormatPriceAsync(await currencyService.ConvertFromPrimaryStoreCurrencyAsync(primary, currency), true, false);
+    string Points(int n) => ar ? (n == 1 ? "نقطة" : n is >= 3 and <= 10 ? $"{n} نقاط" : $"{n} نقطة") : n == 1 ? "1 point" : $"{n} points";
+
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var store = await storeContext.GetCurrentStoreAsync();
+
+    // the same entries as the model, with what is left of each one
+    var entries = await pointService.GetRewardPointsHistoryAsync(customer.Id, store.Id, true, pageIndex: Model.PagerModel.PageIndex, pageSize: Model.PagerModel.PageSize);
+    var ending = (await pointService.GetRewardPointsHistoryAsync(customer.Id, store.Id))
+        .Where(e => e.ValidPoints > 0 && e.EndDateUtc > DateTime.UtcNow).OrderBy(e => e.EndDateUtc).FirstOrDefault();
+
+    // messages are saved in the language of that moment: recognise them in every language, so they read well in this one
+    var kinds = new List<(string Kind, Regex Match)>();
+    foreach (var language in await languages.GetAllLanguagesAsync())
+        foreach (var (kind, key) in new[] {
+            ("earned", "RewardPoints.Message.EarnedForOrder"), ("welcome", "RewardPoints.Message.EarnedForRegistration"), ("used", "RewardPoints.Message.RedeemedForOrder"),
+            ("reduced", "RewardPoints.Message.ReducedForOrder"), ("returned", "RewardPoints.Message.ReturnedForOrder"), ("expired", "RewardPoints.Expired"),
+            ("invite", "Plugins.Misc.InviteFriends.History.Earned"), ("uninvite", "Plugins.Misc.InviteFriends.History.Reversed") })
+        {
+            var text = await texts.GetResourceAsync(key, language.Id, false, string.Empty, true);
+            if (!string.IsNullOrEmpty(text))
+                kinds.Add((kind, new Regex("^" + Regex.Escape(text).Replace(Regex.Escape("{0}"), "(.+)") + "$")));
+        }
+
+    var rows = new List<(int Points, string Icon, string Title, string Link, string Date, string State, bool Soon)>();
+    foreach (var e in entries)
+    {
+        var (kind, match) = kinds.Select(k => (k.Kind, Match: k.Match.Match(e.Message ?? string.Empty))).FirstOrDefault(k => k.Match.Success);
+        var number = match != null && match.Groups.Count > 1 ? match.Groups[1].Value : null;
+        var title = kind switch
+        {
+            "earned" => L($"From your order #{number}", $"من طلبك رقم {number}"),
+            "welcome" => L("Welcome gift for joining", "هدية التسجيل"),
+            "used" => L($"Used on order #{number}", $"استخدمتها بطلب رقم {number}"),
+            "reduced" => L($"Taken back with order #{number}", $"رجعت مع طلب رقم {number}"),
+            "returned" => L($"Returned to you from order #{number}", $"رجعتلك من طلب رقم {number}"),
+            "expired" => L("Unused points expired", "نقاط انتهت قبل ما تستخدمها"),
+            "invite" => L("A friend you invited placed an order", "صاحب دعيته عمل أول طلب"),
+            "uninvite" => L("Invite reward taken back", "رجعت مكافأة دعوة"),
+            _ => string.IsNullOrWhiteSpace(e.Message) ? e.Points < 0 ? L("Points taken off", "نقاط انخصمت") : L("Points added", "نقاط انضافت") : e.Message
+        };
+        string link = null;
+        if (kind is "earned" or "used" or "reduced" or "returned")
+        {
+            var order = await orderService.GetOrderByCustomOrderNumberAsync(number);
+            if (order != null && !order.Deleted && order.CustomerId == customer.Id)
+                link = Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = order.Id });
+        }
+        string state = null;
+        var soon = false;
+        if (!e.PointsBalance.HasValue)
+            state = L($"Ready to use from {await Local(e.CreatedOnUtc)}", $"بتقدر تستخدمها من {await Local(e.CreatedOnUtc)}");
+        else if (e.Points > 0 && e.EndDateUtc < DateTime.UtcNow)
+            state = L($"Ended {await Local(e.EndDateUtc.Value)}", $"انتهت {await Local(e.EndDateUtc.Value)}");
+        else if (e.Points > 0 && e.ValidPoints == 0)
+            state = L("All used", "استخدمتها كلها");
+        else if (e.Points > 0 && e.ValidPoints > 0)
+        {
+            soon = e.EndDateUtc < DateTime.UtcNow.AddDays(14);
+            var left = e.ValidPoints < e.Points ? L($"{e.ValidPoints} left", $"ضايل {e.ValidPoints}") : null;
+            var by = e.EndDateUtc.HasValue ? L($"use by {await Local(e.EndDateUtc.Value)}", $"صالحة لغاية {await Local(e.EndDateUtc.Value)}") : null;
+            state = string.Join(L(", ", "، "), new[] { left, by }.Where(s => s != null));
+            if (state.Length > 0)
+                state = char.ToUpper(state[0]) + state[1..];
+        }
+        rows.Add((e.Points, kind is "invite" or "uninvite" or "welcome" ? "i-gift" : kind == "expired" ? "i-tag" : kind == null ? "i-sparkles" : "i-package", title, link, e.PointsBalance.HasValue ? await Local(e.CreatedOnUtc) : null, state, soon));
+    }
+
+    var inviteUrl = await settingService.GetSettingByKeyAsync("invitefriendssettings.enabled", false, store.Id, true) ? Url.RouteUrl("Plugin.Misc.InviteFriends.Page") : null;
+    var invitePoints = await settingService.GetSettingByKeyAsync("invitefriendssettings.points", 0, store.Id, true);
+    var earns = pointsSettings.PointsForPurchases_Amount > 0 && pointsSettings.PointsForPurchases_Points > 0;
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.RewardPoints })
+}
+<div class="page account-page reward-points-page">
+    <div class="page-title">
+        <h1>@T("Account.MyAccount") - @T("Account.RewardPoints")</h1>
+    </div>
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerRewardPointsTop, additionalData = Model })
+        <section class="yt-pts" aria-labelledby="yt-pts-title">
+            <div class="yt-pts__main">
+                <h2 id="yt-pts-title">@L("Your points", "نقاطك")</h2>
+                <p class="yt-pts__number"><strong>@Model.RewardPointsBalance</strong> <span>@L($"worth {Model.RewardPointsAmount}", $"قيمتها {Model.RewardPointsAmount}")</span></p>
+                <p>@(Model.RewardPointsBalance > 0
+                    ? L("Use them at checkout and pay less for your snacks.", "استخدمها وإنت بتدفع، وادفع أقل على سناكاتك.")
+                    : L("Nothing here yet. Your next snack trip fills it up.", "لسه فاضي. رحلة السناكات الجاية بتعبّيه."))</p>
+                @if (ending != null)
+                {
+                    <p class="yt-pts__ending">@L($"{Points(ending.ValidPoints.Value)}: use by {await Local(ending.EndDateUtc.Value)}", $"{Points(ending.ValidPoints.Value)} صالحة لغاية {await Local(ending.EndDateUtc.Value)}")</p>
+                }
+            </div>
+            <div class="yt-pts__go">
+                <a class="yt-pts__btn" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@L("Shop snacks", "تسوّق سناكات")</a>
+                @if (inviteUrl != null)
+                {
+                    <a class="yt-pts__btn yt-pts__btn--light" href="@inviteUrl">@(invitePoints > 0 ? L($"Invite a friend, get {invitePoints}", $"ادعُ صاحبك واكسب {invitePoints}") : L("Invite a friend", "ادعُ صاحبك"))</a>
+                }
+            </div>
+        </section>
+
+        <ul class="yt-pts-how" aria-label="@L("How points work", "كيف بتشتغل النقاط")">
+            @if (earns)
+            {
+                <li><svg class="yt-i" aria-hidden="true"><use href="#i-cart" /></svg><span>@L($"Earn {Points(pointsSettings.PointsForPurchases_Points)} for every {await Price(pointsSettings.PointsForPurchases_Amount)} you spend", $"بتكسب {Points(pointsSettings.PointsForPurchases_Points)} على كل {await Price(pointsSettings.PointsForPurchases_Amount)}")</span></li>
+            }
+            <li><svg class="yt-i" aria-hidden="true"><use href="#i-sparkles" /></svg><span>@L($"100 points take {await Price(await totals.ConvertRewardPointsToAmountAsync(100))} off", $"كل 100 نقطة خصم {await Price(await totals.ConvertRewardPointsToAmountAsync(100))}")</span></li>
+            @if (pointsSettings.MaximumRedeemedRate > 0 && pointsSettings.MaximumRedeemedRate < 1)
+            {
+                var most = (pointsSettings.MaximumRedeemedRate * 100).ToString("0.##", CultureInfo.InvariantCulture);
+                <li><svg class="yt-i" aria-hidden="true"><use href="#i-tag" /></svg><span>@L($"Points can cover up to {most}% of an order", $"النقاط بتغطي لحد {most}% من الطلب")</span></li>
+            }
+            @if (Model.MinimumRewardPointsBalance > 0)
+            {
+                <li><svg class="yt-i" aria-hidden="true"><use href="#i-check" /></svg><span>@L($"You can use them from {Points(Model.MinimumRewardPointsBalance)}", $"بتقدر تستخدمها من {Points(Model.MinimumRewardPointsBalance)}")</span></li>
+            }
+        </ul>
+
+        <section class="yt-pts-log" aria-labelledby="yt-pts-log-title">
+            <h2 id="yt-pts-log-title">@L("Points history", "سجل النقاط")</h2>
+            @if (rows.Count > 0)
+            {
+                <ul>
+                    @foreach (var row in rows)
+                    {
+                        <li class="@(row.Points < 0 ? "is-out" : "is-in")">
+                            <span class="yt-pts-log__icon" aria-hidden="true"><svg class="yt-i"><use href="#@row.Icon" /></svg></span>
+                            <div>
+                                <p class="yt-pts-log__title">
+                                    @if (row.Link != null)
+                                    {
+                                        <a href="@row.Link">@row.Title</a>
+                                    }
+                                    else
+                                    {
+                                        @row.Title
+                                    }
+                                </p>
+                                @if (row.Date != null)
+                                {
+                                    <p class="yt-pts-log__date">@row.Date</p>
+                                }
+                                @if (!string.IsNullOrEmpty(row.State))
+                                {
+                                    <p class="yt-pts-log__state @(row.Soon ? "is-soon" : null)">@row.State</p>
+                                }
+                            </div>
+                            <p class="yt-pts-log__points"><bdi dir="ltr">@(row.Points < 0 ? "−" : "+")@Math.Abs(row.Points)</bdi><span>@L("points", "نقطة")</span></p>
+                        </li>
+                    }
+                </ul>
+                var pager = await Html.PagerAsync(Model.PagerModel);
+                if (!string.IsNullOrEmpty(await pager.RenderHtmlContentAsync()))
+                {
+                    <div class="pager">
+                        @pager
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="yt-pts-log__none">
+                    <span class="yt-pts-log__icon" aria-hidden="true"><svg class="yt-i"><use href="#i-gift" /></svg></span>
+                    <p class="yt-pts-log__title">@L("No points yet", "لسه ما في نقاط")</p>
+                    <p>@L("Points show up here after your order is complete.", "النقاط بتظهر هون بعد ما يكتمل طلبك.")</p>
+                </div>
+            }
+        </section>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerRewardPointsBottom, additionalData = Model })
+</div>

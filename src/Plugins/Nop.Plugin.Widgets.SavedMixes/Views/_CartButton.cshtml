@@ -1,0 +1,6 @@
+@{ const string R = SavedMixesDefaults.Resources + "."; }
+<link rel="stylesheet" href="~/Plugins/Widgets.SavedMixes/Content/mixes.css" asp-append-version="true" />
+<div class="ym-from-cart">
+    <p>@T(R + "CartHint")</p>
+    <a class="button-2 ym-link" asp-route="@(SavedMixesDefaults.Route + "New")" asp-route-from="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z" /></svg>@T(R + "SaveMine")</a>
+</div>

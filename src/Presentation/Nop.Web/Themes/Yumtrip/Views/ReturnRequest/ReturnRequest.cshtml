@@ -1,0 +1,140 @@
+@model SubmitReturnRequestModel
+@*Return form: policy, items with pictures, reason, request. Open for 7 days from delivery (same rule as Views/Shared/_ReturnOffer.cshtml). Styles: shop.css section 25*@
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Shipping
+@inject Nop.Services.Orders.IOrderService orderService
+@inject Nop.Services.Shipping.IShipmentService shipmentService
+@inject Nop.Services.Catalog.IProductService productService
+@inject Nop.Services.Media.IPictureService pictureService
+@inject Nop.Services.Helpers.IDateTimeHelper time
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(Model.ReturnRequestPageTitle);
+    NopHtml.AppendPageCssClassParts("html-return-request-page");
+
+    const int returnDays = 7;
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+
+    var order = await orderService.GetOrderByIdAsync(Model.OrderId);
+    var delivered = order.ShippingStatus == ShippingStatus.Delivered ? (await shipmentService.GetShipmentsByOrderIdAsync(order.Id)).Max(s => s.DeliveryDateUtc) : null;
+    if (order.OrderStatus == OrderStatus.Complete && order.ShippingStatus != ShippingStatus.ShippingNotRequired)
+        delivered ??= (await orderService.GetOrderNotesByOrderIdAsync(order.Id)).Where(n => n.Note.StartsWith("Order status has been")).Max(n => (DateTime?)n.CreatedOnUtc);
+    var until = delivered?.AddDays(returnDays);
+    var day = until.HasValue ? (await time.ConvertToUserTimeAsync(until.Value, DateTimeKind.Utc)).ToString("d MMM yyyy") : null;
+
+    var items = new List<(SubmitReturnRequestModel.OrderItemModel Item, string Photo)>();
+    foreach (var item in Model.Items)
+    {
+        if (await productService.GetProductByIdAsync(item.ProductId) is not { IsGiftCard: false, IsShipEnabled: true })
+            continue;
+        var photo = (await pictureService.GetPicturesByProductIdAsync(item.ProductId, 1)).FirstOrDefault();
+        items.Add((item, photo != null ? (await pictureService.GetPictureUrlAsync(photo, 200)).Url : await pictureService.GetDefaultPictureUrlAsync(200)));
+    }
+    var sent = !string.IsNullOrEmpty(Model.Result);
+    var open = until.HasValue && DateTime.UtcNow < until.Value && items.Count > 0;
+    var form = Context.Request.HasFormContentType ? Context.Request.Form : null;
+    int Chosen(int id) => form != null && int.TryParse(form["quantity" + id], out var n) ? n : form == null && items.Count == 1 ? 1 : 0;
+    var orderUrl = Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = order.Id });
+}
+<div class="page return-request-page yt-ret">
+    <div class="page-title">
+        <h1>@L("Return items", "إرجاع منتجات")</h1>
+        <p><a href="@orderUrl">@L("Order", "طلب") <bdi>#@Model.CustomOrderNumber</bdi></a></p>
+    </div>
+    <div class="page-body">
+        @if (sent)
+        {
+            <section class="yt-ret-note" role="status">
+                <span class="yt-ret-note__icon" aria-hidden="true"><svg class="yt-i"><use href="#i-check" /></svg></span>
+                <h2>@L("We got your return request", "وصلنا طلب الإرجاع")</h2>
+                <p>@L("We will look at it and update its status. Keep the items sealed until then.", "رح نراجعه ونحدّث حالته. خلّي المنتجات مسكّرة لحد وقتها.")</p>
+                <div class="yt-ret-note__go">
+                    <a class="yt-ret-btn" href="@Url.RouteUrl(NopRouteNames.Standard.CUSTOMER_RETURN_REQUESTS)">@L("My return requests", "طلبات الإرجاع")</a>
+                    <a class="yt-ret-btn yt-ret-btn--light" href="@orderUrl">@L("Back to the order", "ارجع للطلب")</a>
+                </div>
+            </section>
+        }
+        else if (!open)
+        {
+            <section class="yt-ret-note">
+                <span class="yt-ret-note__icon is-closed" aria-hidden="true"><svg class="yt-i"><use href="#i-package" /></svg></span>
+                <h2>@(until.HasValue && DateTime.UtcNow >= until.Value ? L("The return period has ended", "خلصت مدة الإرجاع") : L("This order cannot be returned now", "ما بزبط ترجّع هاد الطلب هلأ"))</h2>
+                <p>@(until.HasValue && DateTime.UtcNow >= until.Value
+                    ? L($"It was open until {day}, 7 days from delivery.", $"كانت مفتوحة لغاية {day}، يعني 7 أيام من التوصيل.")
+                    : L("Returns open once your order is delivered, for unopened snacks.", "الإرجاع بيفتح بعد ما يوصلك الطلب، وللسناكات المسكّرة."))</p>
+                <div class="yt-ret-note__go">
+                    <a class="yt-ret-btn" href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@L("Contact us", "تواصل معنا")</a>
+                    <a class="yt-ret-btn yt-ret-btn--light" href="@orderUrl">@L("Back to the order", "ارجع للطلب")</a>
+                </div>
+            </section>
+        }
+        else
+        {
+            <div class="yt-ret-policy">
+                <svg class="yt-i" aria-hidden="true"><use href="#i-shield" /></svg>
+                <div>
+                    <p><strong>@L($"Unopened items can be returned until {day}.", $"المنتجات المسكّرة بترجع لغاية {day}.")</strong></p>
+                    <p>@L("That is 7 days from delivery, in their original condition. Opened food cannot be returned.", "يعني 7 أيام من التوصيل، وهي بحالتها الأصلية. الأكل المفتوح ما بيرجع.")</p>
+                    <p>@L("Arrived damaged or wrong?", "وصلك خربان أو غلط؟") <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@L("Send us a message within 48 hours", "ابعتلنا رسالة خلال 48 ساعة")</a></p>
+                </div>
+            </div>
+            <form asp-route="@NopRouteNames.Standard.RETURN_REQUEST" asp-route-orderId="@order.Id" method="post" class="yt-ret-form">
+                <input type="hidden" asp-for="WithdrawalToken" />
+                <section>
+                    <h2>@L("What are you returning?", "شو بدك ترجّع؟")</h2>
+                    <div asp-validation-summary="ModelOnly" class="message-error yt-ret-error" role="alert"></div>
+                    <ul class="yt-ret-items">
+                        @foreach (var (item, photo) in items)
+                        {
+                            <li>
+                                <img src="@photo" alt="" width="84" height="84" loading="lazy" />
+                                <div>
+                                    <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">@item.ProductName</a>
+                                    @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                                    {
+                                        <div class="attributes">@Html.Raw(item.AttributeInfo)</div>
+                                    }
+                                    <span>@item.UnitPrice</span>
+                                </div>
+                                <label>
+                                    <span>@L("Quantity", "الكمية")</span>
+                                    <select name="quantity@(item.Id)" aria-label="@L("Quantity to return", "الكمية المرتجعة"): @item.ProductName">
+                                        @for (var i = 0; i <= item.Quantity; i++)
+                                        {
+                                            <option value="@i" selected="@(i == Chosen(item.Id))">@i</option>
+                                        }
+                                    </select>
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                </section>
+                <section class="yt-ret-fields">
+                    @if (Model.ReturnReasonsEnabled)
+                    {
+                        <div>
+                            <label for="ReturnRequestReasonId">@L("Why?", "ليش؟")</label>
+                            <select asp-for="ReturnRequestReasonId" asp-items="@Model.AvailableReturnReasons.Select(x => new SelectListItem(x.Name, x.Id.ToString())).ToList()"></select>
+                        </div>
+                    }
+                    @if (Model.ReturnActionsEnabled)
+                    {
+                        <div>
+                            <label for="ReturnRequestActionId">@L("What would you like?", "شو بتفضّل؟")</label>
+                            <select asp-for="ReturnRequestActionId" asp-items="@Model.AvailableReturnActions.Select(x => new SelectListItem(x.Name, x.Id.ToString())).ToList()"></select>
+                        </div>
+                    }
+                    <div class="is-wide">
+                        <label for="Comments">@L("Anything to add? (optional)", "بدك تضيف إشي؟ (اختياري)")</label>
+                        <textarea asp-for="Comments" rows="3"></textarea>
+                        <span asp-validation-for="Comments"></span>
+                    </div>
+                </section>
+                <label class="yt-ret-sure"><input type="checkbox" id="yt-ret-sure" required /> <span>@L("These items are unopened and in their original condition.", "المنتجات مسكّرة وبحالتها الأصلية.")</span></label>
+                <button type="submit" name="submit-return-request" class="yt-ret-btn yt-ret-btn--main">@L("Send return request", "ابعت طلب الإرجاع")</button>
+            </form>
+        }
+    </div>
+</div>

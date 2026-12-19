@@ -1,0 +1,124 @@
+@*The welcome discount pop-up (offer.js, shop.css section 14). Everything it promises is read from the discount in the admin area:
+    the discount that uses the "Registered Within Days" rule, works without a code and is active now. No such discount, no pop-up.*@
+@using Microsoft.AspNetCore.Http
+@using Nop.Core.Domain.Customers
+@using Nop.Core.Domain.Discounts
+@using Nop.Services.Discounts
+@inject IDiscountService discountService
+@inject IDiscountPluginManager discountRules
+@inject Nop.Services.Configuration.ISettingService settingService
+@inject Nop.Services.Customers.ICustomerService customerService
+@inject Nop.Services.Catalog.IPriceFormatter priceFormatter
+@inject Nop.Services.Directory.ICurrencyService currencyService
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Core.IStoreContext storeContext
+@inject CustomerSettings customerSettings
+@inject Nop.Core.Domain.Catalog.CatalogSettings catalogSettings
+@{
+    const string withinDaysRule = "NeoSmar.Plugin.RegisteredWithinDays";
+    const string roleRule = "DiscountRequirement.MustBeAssignedToCustomerRole";
+
+    // not while the visitor is registering, signing in or paying
+    var page = ViewContext.RouteData.Values["controller"]?.ToString();
+    if (page is "Customer" or "Checkout" or "ShoppingCart" || catalogSettings.IgnoreDiscounts)
+        return;
+
+    var customer = await workContext.GetCurrentCustomerAsync();
+    if (customer.IsSystemAccount)
+        return;
+
+    var member = await customerService.IsRegisteredAsync(customer);
+    var store = await storeContext.GetCurrentStoreAsync();
+
+    // someone who has signed in on this browser already has an account, so "register" is not for them after they sign out
+    const string memberCookie = "yt-member";
+    if (member && !Context.Request.Cookies.ContainsKey(memberCookie) && !Context.Response.HasStarted)
+        Context.Response.Cookies.Append(memberCookie, "1", new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), HttpOnly = true, Secure = Context.Request.IsHttps, SameSite = SameSiteMode.Lax });
+    if (!member && (Context.Request.Cookies.ContainsKey(memberCookie) || customerSettings.UserRegistrationType == UserRegistrationType.Disabled))
+        return;
+
+    // a visitor has no account yet: check each rule as it will be right after registering
+    async Task<bool> OpenToNewMemberAsync(Discount discount, IList<DiscountRequirement> rules)
+    {
+        if (discount.DiscountLimitation == DiscountLimitationType.NTimesOnly
+            && (await discountService.GetAllDiscountUsageHistoryAsync(discount.Id, pageSize: 1)).TotalCount >= discount.LimitationTimes)
+            return false;
+
+        foreach (var rule in rules)
+        {
+            if (rule.DiscountRequirementRuleSystemName == roleRule)
+            {
+                var roleId = await settingService.GetSettingByKeyAsync<int>($"{roleRule}-{rule.Id}");
+                if ((await customerService.GetCustomerRoleByIdAsync(roleId))?.SystemName != NopCustomerDefaults.RegisteredRoleName)
+                    return false;
+                continue;
+            }
+            var plugin = await discountRules.LoadPluginBySystemNameAsync(rule.DiscountRequirementRuleSystemName, customer, store.Id);
+            if (plugin == null || !(await plugin.CheckRequirementAsync(new DiscountRequirementValidationRequest { DiscountRequirementId = rule.Id, Customer = customer, Store = store })).IsValid)
+                return false;
+        }
+        return true;
+    }
+
+    Discount offer = null;
+    DiscountRequirement within = null;
+    var now = DateTime.UtcNow;
+    foreach (var discount in await discountService.GetAllDiscountsAsync())
+    {
+        if (!discount.IsActive || discount.RequiresCouponCode || discount.StartDateUtc > now || discount.EndDateUtc < now)
+            continue;
+        var rules = (await discountService.GetAllDiscountRequirementsAsync(discount.Id)).Where(rule => !rule.IsGroup).ToList();
+        within = rules.FirstOrDefault(rule => rule.DiscountRequirementRuleSystemName == withinDaysRule);
+        if (within == null)
+            continue;
+        if (member ? (await discountService.ValidateDiscountAsync(discount, customer, null)).IsValid : await OpenToNewMemberAsync(discount, rules))
+        {
+            offer = discount;
+            break;
+        }
+    }
+    if (offer == null)
+        return;
+
+    // once for each campaign: a new discount, start date or value is a new campaign
+    var value = offer.UsePercentage ? offer.DiscountPercentage : offer.DiscountAmount;
+    var campaign = FormattableString.Invariant($"{offer.Id}-{offer.StartDateUtc:yyyyMMdd}-{value:0.##}{(member ? $"-{customer.Id}" : "")}");
+    var cookie = member ? "yt-offer-member" : "yt-offer-guest";
+    if (Context.Request.Cookies[cookie] == campaign)
+        return;
+
+    var days = await settingService.GetSettingByKeyAsync<int>($"{withinDaysRule}.Days-{within.Id}");
+    var firstOrder = await settingService.GetSettingByKeyAsync<bool>($"{withinDaysRule}.NoOrders-{within.Id}");
+    var amount = offer.UsePercentage
+        ? value.ToString("0.##", CultureInfo.InvariantCulture) + "%"
+        : await priceFormatter.FormatPriceAsync(await currencyService.ConvertFromPrimaryStoreCurrencyAsync(value, await workContext.GetWorkingCurrencyAsync()), true, false);
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arText) => ar ? arText : en;
+    var time = L(days == 1 ? "1 day" : $"{days} days", days switch { 1 => "يوم واحد", 2 => "يومين", <= 10 => $"{days} أيام", _ => $"{days} يوم" });
+    var art = Url.Content("~/Themes/Yumtrip/Content/images/hero/case/");
+    var raw = Context.Request.Path + Context.Request.QueryString;
+}
+<dialog id="yt-offer" class="yt-offer" aria-labelledby="yt-offer-title" data-cookie="@cookie" data-campaign="@campaign">
+    <div class="yt-offer__ticket">
+        <div class="yt-offer__stub" aria-hidden="true">
+            <b dir="ltr" class="@(amount.Length > 4 ? "is-long" : null)">@amount</b>
+            <img src="@(art)chiptop.webp" alt="" loading="lazy" /><img src="@(art)mochi.webp" alt="" loading="lazy" /><img src="@(art)bearyellow.webp" alt="" loading="lazy" /><img src="@(art)wafers.webp" alt="" loading="lazy" />
+        </div>
+        <div class="yt-offer__body">
+            @if (member)
+            {
+                <h2 id="yt-offer-title" tabindex="-1" autofocus>@L("Your discount is ready!", "خصمك جاهز!")</h2>
+                <p>@L("It's taken off automatically in your cart.", "بينحسب تلقائيًا بالسلة.")</p>
+                <a class="yt-btn button-1 yt-offer__go" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)#yt-regions">@L("Let's shop", "يلا نتسوّق")</a>
+            }
+            else
+            {
+                <h2 id="yt-offer-title" tabindex="-1" autofocus>@L("Sign up and get", "سجّل وخذ خصم") <bdi>@amount</bdi> @(firstOrder ? L("off your first order", "على أول طلب") : L("off your order", "على طلبك")) @L("within", "خلال") @time</h2>
+                <a class="yt-btn button-1 yt-offer__go" href="@Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl = raw })">@L("Sign up and save", "سجّل وخذ خصمك")</a>
+            }
+        </div>
+        <button type="button" class="yt-offer__close" aria-label="@L("Close", "إغلاق")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg></button>
+    </div>
+</dialog>
+<script src="~/Themes/Yumtrip/Content/js/offer.js" asp-append-version="true" asp-location="Footer"></script>

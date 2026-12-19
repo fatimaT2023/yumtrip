@@ -46,7 +46,7 @@
                         <a href="@Url.Content("~/asian-snacks")">@L("Asian snacks", "سناكات آسيوية")<span>@L("Japan, Korea & more", "اليابان، كوريا وأكثر")</span></a>
                         <a href="@Url.Content("~/american-snacks")">@L("American snacks", "سناكات أمريكية")<span>@L("USA, Mexico & Canada", "أمريكا، المكسيك وكندا")</span></a>
                         <a href="@Url.Content("~/european-snacks")">@L("European snacks", "سناكات أوروبية")<span>@L("Chocolate & little luxuries", "شوكولاتة ولحظات حلوة")</span></a>
-                        <a href="@Url.Content("~/arabic-snacks")">@L("Arabic snacks", "سناكات عربية")<span>@L("A little taste of home", "نكهات من البيت")</span></a>
+                        <a href="@Url.Content("~/arabic-snacks")">@L("MENA snacks", "سناكات الشرق الأوسط وشمال أفريقيا")<span>@L("A little taste of home", "نكهات من البيت")</span></a>
                     </div>
                 </details>
                 <a class="yt-flight-nav__link" href="@Url.RouteUrl("NewProducts")">@L("New arrivals", "وصل حديثًا")<span aria-hidden="true"></span></a>
@@ -131,6 +131,8 @@
         // messages (added to cart, wishlist, errors) open just under the header bar, wherever it is
         var place = function () { var note = document.getElementById('bar-notification'), bar = h.querySelector('.yt-mainbar__inner'); if (note && bar) note.style.setProperty('--under', Math.round(Math.max(0, bar.getBoundingClientRect().bottom)) + 'px'); };
         document.addEventListener('DOMContentLoaded', place); window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive: true });
+        // phone: the side menu is one swipeable row, start it at the open page
+        document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.side-2 .list > .active').forEach(function (a) { var row = a.parentNode; row.scrollLeft += a.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - a.offsetWidth) / 2; }); });
         var onScroll = function () { h.classList.toggle('is-scrolled', window.scrollY > 8); };
         window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     })();
@@ -152,5 +154,84 @@
     </div>
 </template>
 <p id="yt-cart-say" class="yt-sr" role="status"></p>
+@*The look of the chat button and its note (chat.js puts this inside the Asyntai widget)*@
+<template id="yt-chat-look" data-name="@L("Snack Buddy", "رفيق السناك")" data-greeting="@L("Hey! Sweet or salty today?", "أهلًا! شو جاي عبالك اليوم، حلو ولا مالح؟")" data-ai="@L("You're chatting with an AI assistant", "عم تحكي مع مساعد ذكاء اصطناعي")" data-write="@L("Type your message...", "اكتب رسالتك...")" data-rtl="@L("", "1")">
+    <style>
+        .mccs-chat-trigger { box-sizing: border-box !important; width: 84px !important; height: 86px !important; margin: 0 12px 12px 0 !important; border: solid #3d1042 !important; border-width: 2.5px 2.5px 6px !important; border-radius: 25px !important; background: #ffd456 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='620 644 480 480'%3E%3Cmask id='b'%3E%3Cpath fill='white' d='M600 600h520v560H600z'/%3E%3Ccircle cx='935' cy='778' r='41'/%3E%3Ccircle cx='991' cy='819' r='42'/%3E%3Cpath d='M935 700h100v110h-60z'/%3E%3C/mask%3E%3Cg mask='url(%23b)' fill='%233d1042'%3E%3Cellipse cx='859' cy='891' rx='156' ry='134'/%3E%3Cpath d='M737 972 719 1027Q716 1041 730 1038L797 1013z'/%3E%3C/g%3E%3Cpath fill='%23ff4785' d='M1000 678C1007 713 1016 722 1051 729C1016 736 1007 745 1000 780C993 745 984 736 949 729C984 722 993 713 1000 678z'/%3E%3C/svg%3E") center / 100% 100% no-repeat !important; box-shadow: 0 10px 18px -8px #3d104266 !important; }
+        .mccs-chat-trigger > *, :is(#yt, .mccs-notification-bubble, .mccs-auto-trigger-bubble, .mccs-mobile-notification, .mccs-trigger-input, .mccs-global-close-btn) { display: none !important; }
+        .mccs-chat-trigger:focus-visible { outline: 3px solid #ff4785 !important; outline-offset: 3px !important; }
+        .mccs-chat-trigger:active { transform: translateY(3px) !important; }
+        .yt-note span { font-family: inherit !important; }
+        .yt-note { position: fixed; right: 14px; bottom: 133px; z-index: 2147483643; box-sizing: border-box; display: flex; width: max-content; max-width: calc(100vw - 28px); min-height: 74px; border: 2px solid #3d1042; border-radius: 20px; background: #fff8ee; box-shadow: 0 10px 20px -12px #3d104255; color: #3d1042; visibility: hidden; opacity: 0; translate: 0 10px; transition: opacity .25s, translate .35s cubic-bezier(.3, 1.5, .5, 1), visibility 0s .35s; }
+        .yt-note.is-shown { visibility: visible; opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: 0s; }
+        .yt-note button { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+        .yt-note button:focus-visible { outline: 3px solid #ff4785; outline-offset: 1px; border-radius: 16px; }
+        .yt-note__open { display: flex; align-items: center; gap: 9px; padding: 14px 27px 14px 16px; font: 700 18px/1.3 Outfit, Cairo, sans-serif !important; text-align: start; }
+        .yt-note[dir="rtl"] .yt-note__open { padding: 12px 16px 12px 30px; font-family: Cairo, sans-serif !important; font-weight: 800 !important; }
+        .yt-note__open svg { flex: none; width: 34px; height: 35px; }
+        .yt-note__close { position: absolute; top: 2px; inset-inline-end: 2px; display: grid; place-items: center; width: 30px; height: 28px; padding: 0; }
+        .yt-note__close svg { width: 11px; height: 11px; }
+        .yt-note__tip { position: absolute; top: 100%; right: 49px; width: 27px; height: 17px; overflow: visible; }
+        /* the chat window */
+        .mccs-chat-container.mccs-chat-container { background: #fff8ee; color: #301550; }
+        .mccs-chat-container.mccs-chat-container, .mccs-chat-container.mccs-chat-container *:not(code, pre) { font-family: "DM Sans", Cairo, sans-serif !important; }
+        .mccs-chat-container .mccs-chat-header { padding-block: 14px; padding-inline: 18px 16px; border-bottom: 2px solid #1b0833; background: #3d1042; }
+        .mccs-chat-container .mccs-header-left { position: relative; gap: 12px; }
+        .mccs-chat-container .mccs-header-left::before { content: ""; flex: none; width: 46px; height: 46px; border-radius: 15px; background: #ffd456 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='620 644 480 480'%3E%3Cmask id='b'%3E%3Cpath fill='white' d='M600 600h520v560H600z'/%3E%3Ccircle cx='935' cy='778' r='41'/%3E%3Ccircle cx='991' cy='819' r='42'/%3E%3Cpath d='M935 700h100v110h-60z'/%3E%3C/mask%3E%3Cg mask='url(%23b)' fill='%233d1042'%3E%3Cellipse cx='859' cy='891' rx='156' ry='134'/%3E%3Cpath d='M737 972 719 1027Q716 1041 730 1038L797 1013z'/%3E%3C/g%3E%3Cpath fill='%23ff4785' d='M1000 678C1007 713 1016 722 1051 729C1016 736 1007 745 1000 780C993 745 984 736 949 729C984 722 993 713 1000 678z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+        .mccs-chat-container .mccs-status-dot { position: absolute; top: 36px; inset-inline-start: 37px; width: 11px; height: 11px; background: #a5e02f; box-shadow: 0 0 0 2.5px #3d1042; }
+        .mccs-chat-container .mccs-status-dot::after { background: #a5e02f; }
+        .mccs-chat-container .mccs-chat-header-info h2, .mccs-chat-container .mccs-chat-header-info h2 * { color: #fff8ee; font-family: "Bricolage Grotesque", Cairo, sans-serif !important; font-size: 20px; font-weight: 800; }
+        .mccs-chat-container .mccs-chat-header-info p { color: #ffe19a; }
+        .mccs-chat-container .mccs-close-button { width: 38px; height: 38px; border-radius: 50%; }
+        .mccs-chat-container .mccs-close-button:hover { background: #ffffff24; }
+        .mccs-chat-container .mccs-close-button::before, .mccs-chat-container .mccs-close-button::after, .mccs-chat-container .mccs-close-button:hover::before, .mccs-chat-container .mccs-close-button:hover::after { height: 2.5px; border-radius: 2px; background-color: #fff8ee; }
+        .mccs-chat-container .mccs-chat-messages { gap: 14px; padding: 18px 16px; background: #fff8ee; }
+        .mccs-chat-container .mccs-chat-messages::-webkit-scrollbar-thumb { background: #bba8cd; }
+        .mccs-chat-container .mccs-ai-disclosure { font-size: 12.5px; color: #6b5a7d; }
+        .mccs-chat-container .mccs-message { padding: 12px 17px; border-radius: 22px; font-size: 15px; line-height: 1.6; }
+        .mccs-chat-container .mccs-message[dir="auto"] { text-align: start; }
+        .mccs-chat-container .mccs-message :is(ul, ol) { padding-inline: 20px 0; }
+        .mccs-chat-container .mccs-message.mccs-sent { border: 1.5px solid #1b0833; background: #ff5f92; color: #2a0620; box-shadow: 0 3px 0 #1b0833; }
+        .mccs-chat-container .mccs-message.mccs-received, .mccs-chat-container .mccs-message.mccs-loading { border: 1.5px solid #cdb4f2; background: #eadcff; color: #301550; box-shadow: 0 3px 0 #cdb4f2; }
+        .mccs-chat-container:not([dir="rtl"]) .mccs-message.mccs-sent, .mccs-chat-container[dir="rtl"] .mccs-message:is(.mccs-received, .mccs-loading) { border-radius: 22px 22px 6px 22px; }
+        .mccs-chat-container:not([dir="rtl"]) .mccs-message:is(.mccs-received, .mccs-loading), .mccs-chat-container[dir="rtl"] .mccs-message.mccs-sent { border-radius: 22px 22px 22px 6px; }
+        .mccs-chat-container .mccs-message .mccs-chat-link.mccs-chat-link { color: inherit; font-weight: 700; text-decoration: underline 2px #ff4785; text-underline-offset: 3px; }
+        .mccs-chat-container .mccs-message.mccs-sent .mccs-chat-link.mccs-chat-link { text-decoration-color: currentColor; }
+        .mccs-chat-container :is(.mccs-product-card, .mccs-carousel-card) { border: 1.5px solid #1b0833 !important; border-radius: 18px !important; box-shadow: 0 3px 0 #1b0833 !important; }
+        .mccs-chat-container :is(.mccs-card-name, .mccs-card-price) { color: #301550 !important; }
+        .mccs-chat-container .mccs-card-cta { border: 1.5px solid #1b0833 !important; border-radius: 99px !important; background: #ffd456 !important; color: #301550 !important; }
+        .mccs-chat-container .mccs-conversation-starters { background: #fff8ee; }
+        .mccs-chat-container .mccs-starter-chip { padding: 7px 15px; border: 1.5px solid #3d1042; border-radius: 99px; background: #fff; color: #301550; font-size: 14px; }
+        .mccs-chat-container .mccs-starter-chip:hover { border-color: #3d1042; background: #ffd456; color: #301550; }
+        .mccs-chat-container .mccs-chat-input { gap: 10px; padding: 13px 14px; border-top: 1.5px solid #ecdccb; background: #fff1dc; }
+        .mccs-chat-container .mccs-textarea-wrap { border: 2px solid #3d1042; border-radius: 20px; background: #fffdf9; }
+        .mccs-chat-container .mccs-textarea-wrap:focus-within { border-color: #3d1042; box-shadow: 0 0 0 3px #ffc847; }
+        .mccs-chat-container .mccs-chat-input textarea, .mccs-chat-container .mccs-chat-input textarea::placeholder { color: #301550; }
+        .mccs-chat-container .mccs-chat-input button[type="submit"] { box-sizing: border-box; flex: none; justify-content: center; width: 46px; height: 46px; padding: 0; border: 2px solid #1b0833; border-bottom-width: 5px; border-radius: 16px; background: #ffd456; color: #3d1042; }
+        .mccs-chat-container .mccs-chat-input button[type="submit"] svg { color: #3d1042; }
+        .mccs-chat-container .mccs-chat-input button[type="submit"]:hover { box-shadow: none; background: #ffe07f; }
+        .mccs-chat-container .mccs-chat-input button[type="submit"]:active { border-bottom-width: 2px; transform: translateY(2px); }
+        .mccs-chat-container .mccs-branding-footer { direction: ltr; border-top: 0; padding-top: 2px; background: #fff1dc; opacity: 1; }
+        .mccs-chat-container .mccs-branding-footer a { color: #5c4a6e; opacity: 1; }
+        @@media (min-width: 769px) { .mccs-chat-container.mccs-chat-container:not(.mccs-fullscreen-active) { border: 2px solid #1b0833; border-radius: 28px; box-shadow: 0 7px 0 #1b0833, 0 26px 44px -16px #1b083380; } }
+        @@media (max-width: 768px) {
+            .mccs-chat-trigger { width: 68px !important; height: 70px !important; margin: 0 -4px 2px 0 !important; border-radius: 21px !important; }
+            .yt-note { right: 10px; bottom: 106px; min-height: 60px; }
+            .yt-note .yt-note__open { padding-block: 9px; font-size: 16px !important; }
+            .yt-note__tip { right: 24px; }
+        }
+        @@media (min-width: 769px) { .mccs-chat-container { margin-bottom: 32px !important; max-height: calc(100vh - 154px) !important; } }
+        @@media (prefers-reduced-motion: reduce) { .yt-note { transition: none; } }
+    </style>
+    <div class="yt-note" dir="@L("ltr", "rtl")">
+        <button type="button" class="yt-note__open">
+            <svg viewBox="371 361 122 126" aria-hidden="true"><path d="M447 369A14 14 0 0 0 466 390A13 13 0 0 0 487 405A56 54 0 0 1 413 470L390 481Q383 483 385 475L395 454A56 54 0 0 1 447 369Z" fill="#ffd456" stroke="#3d1042" stroke-width="7.500" stroke-linejoin="round" /></svg>
+            <span>@L("Need a snack buddy?", "بدك رفيق سناك؟")</span>
+        </button>
+        <button type="button" class="yt-note__close" aria-label="@L("Close", "إغلاق")"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" /></svg></button>
+        <svg class="yt-note__tip" viewBox="0 0 27 17" aria-hidden="true"><path d="M0 1Q2.500 1 4 3L11.500 14Q13.500 17 15.500 14L23 3Q24.500 1 27 1V-1H0Z" fill="#fff8ee" /><path d="M0 1Q2.500 1 4 3L11.500 14Q13.500 17 15.500 14L23 3Q24.500 1 27 1" fill="none" stroke="#3d1042" stroke-width="2" /></svg>
+    </div>
+</template>
 <script src="~/Themes/Yumtrip/Content/js/wishlist.js" asp-append-version="true" asp-location="Footer"></script>
 <script src="~/Themes/Yumtrip/Content/js/cart.js" asp-append-version="true" asp-location="Footer"></script>
+<script src="~/Themes/Yumtrip/Content/js/chat.js" asp-append-version="true" asp-location="Footer"></script>

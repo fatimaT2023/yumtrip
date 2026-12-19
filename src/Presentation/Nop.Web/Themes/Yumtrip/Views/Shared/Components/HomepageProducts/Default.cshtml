@@ -1,16 +1,10 @@
 @model IList<ProductOverviewModel>
-@using Nop.Web.Models.Media
 @{
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     string L(string en, string arabic) => ar ? arabic : en;
-    var photographs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["YT-ASIA-02"] = "pocky-strawberry.webp",
-        ["YT-AMERICA-01"] = "takis.webp",
-        ["YT-AMERICA-02"] = "reeses.webp",
-        ["YT-EUROPE-02"] = "milka.webp"
-    };
-    var products = Model.Where(p => photographs.ContainsKey(p.Sku ?? string.Empty)).Take(4).ToList();
+    // Products marked "Show on home page" in the admin area, with their own pictures. These four come first; any other marked product fills an empty place.
+    var first = new[] { "YT-AMERICA-01", "YT-ASIA-02", "YT-AMERICA-02", "YT-EUROPE-02" };
+    var products = Model.OrderBy(p => Array.IndexOf(first, p.Sku) is var i && i < 0 ? first.Length : i).Take(4).ToList();
 }
 @if (products.Count > 0)
 {
@@ -22,9 +16,7 @@
         <div class="item-grid">
             @foreach (var item in products)
             {
-                var photo = Url.Content("~/Themes/Yumtrip/Content/images/real/" + photographs[item.Sku]);
-                var card = item with { PictureModels = new List<PictureModel> { new() { ImageUrl = photo, FullSizeImageUrl = photo, ThumbImageUrl = photo, AlternateText = item.Name, Title = item.Name } } };
-                <div class="item-box">@await Html.PartialAsync("_ProductBox", card)</div>
+                <div class="item-box">@await Html.PartialAsync("_ProductBox", item)</div>
             }
         </div>
     </section>

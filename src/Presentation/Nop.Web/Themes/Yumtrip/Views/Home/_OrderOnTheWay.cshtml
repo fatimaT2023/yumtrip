@@ -1,0 +1,19 @@
+@*Home page: the signed-in customer's newest order that has not arrived yet (last 30 days), if there is one*@
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Shipping
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Core.IStoreContext storeContext
+@inject Nop.Services.Customers.ICustomerService customerService
+@inject Nop.Services.Orders.IOrderService orderService
+@{
+    var customer = await workContext.GetCurrentCustomerAsync();
+    if (!await customerService.IsRegisteredAsync(customer))
+        return;
+    var order = (await orderService.SearchOrdersAsync(storeId: (await storeContext.GetCurrentStoreAsync()).Id, customerId: customer.Id, createdFromUtc: DateTime.UtcNow.AddDays(-30),
+        osIds: new List<int> { (int)OrderStatus.Pending, (int)OrderStatus.Processing },
+        ssIds: new List<int> { (int)ShippingStatus.ShippingNotRequired, (int)ShippingStatus.NotYetShipped, (int)ShippingStatus.PartiallyShipped, (int)ShippingStatus.Shipped }, pageSize: 1)).FirstOrDefault();
+}
+@if (order != null)
+{
+    <div>@await Html.PartialAsync("_OrderTracker", (order.Id, "home"))</div>
+}

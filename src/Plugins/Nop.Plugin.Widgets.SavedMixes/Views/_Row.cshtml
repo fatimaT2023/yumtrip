@@ -1,0 +1,45 @@
+@model MixItemModel
+@{
+    const string R = SavedMixesDefaults.Resources + ".";
+    var unavailable = Model.State is MixItemState.Gone or MixItemState.Out;
+}
+<li class="ym-row @(unavailable ? "is-off" : null)" data-id="@Model.ProductId">
+    <span class="ym-row__pic">@if (Model.Picture != null)
+    {
+        <img src="@Model.Picture" alt="" loading="lazy" decoding="async" />
+    }</span>
+    <div class="ym-row__text">
+        @if (Model.Url != null)
+        {
+            <a class="ym-row__name" href="@Model.Url">@Model.Name</a>
+        }
+        else
+        {
+            <span class="ym-row__name">@Model.Name</span>
+        }
+        @if (Model.Price != null)
+        {
+            <span class="ym-row__price">@Model.Price</span>
+        }
+        @if (Model.OldPrice != null)
+        {
+            <span class="ym-note ym-note--price">@string.Format(T(R + "Was").Text, Model.OldPrice)</span>
+        }
+        <span class="ym-note ym-note--stock">@(Model.State switch { MixItemState.Gone => T(R + "Gone").Text, MixItemState.Out => T(R + "Out").Text, MixItemState.Limited => string.Format(T(R + "Left").Text, Model.Left), _ => null })</span>
+    </div>
+    <div class="ym-row__do">
+        @if (unavailable)
+        {
+            <input type="hidden" class="ym-qty" name="qty[@Model.ProductId]" value="@Model.Quantity" />
+        }
+        else
+        {
+            <span class="ym-step">
+                <button type="button" data-step="-1" aria-label="@T(R + "Less")">−</button>
+                <input type="number" class="ym-qty" name="qty[@Model.ProductId]" value="@Model.Quantity" min="1" max="@SavedMixesDefaults.MaxQuantity" inputmode="numeric" aria-label="@string.Format(T(R + "Quantity").Text, Model.Name)" />
+                <button type="button" data-step="1" aria-label="@T(R + "More")">+</button>
+            </span>
+        }
+        <button type="button" class="ym-remove" aria-label="@string.Format(T(R + "Remove").Text, Model.Name)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg></button>
+    </div>
+</li>

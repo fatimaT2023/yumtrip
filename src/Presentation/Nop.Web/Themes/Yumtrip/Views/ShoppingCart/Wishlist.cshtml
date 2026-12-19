@@ -1,0 +1,234 @@
+@model WishlistModel
+@*Yumtrip wishlist: product cards in place of nopCommerce's table. Every field and button name the server reads is the same as in the original view. Script: Content/js/wishlist-page.js, styles: shop.css section 22*@
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Tax
+@using Nop.Services.Helpers
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject Nop.Services.Media.IPictureService pictureService
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T("PageTitle.Wishlist").Text);
+    NopHtml.AppendPageCssClassParts("html-wishlist-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var count = Model.Items.Count;
+    var countText = !ar ? (count == 1 ? "1 snack saved" : $"{count} snacks saved") : count switch { 1 => "سناك واحد محفوظ", 2 => "سناكين محفوظين", < 11 => $"{count} سناكات محفوظة", _ => $"{count} سناك محفوظ" };
+    var hasLists = Model.IsEditable && Model.AllowMultipleWishlist;
+    var customList = hasLists && Model.ListId > 0;
+}
+<div class="page wishlist-page yt-wish">
+    <div class="yt-wish__head">
+        <div>
+            <h1>@(Model.IsEditable ? T("Wishlist").Text : string.Format(T("Wishlist.WishlistOf").Text, Model.CustomerFullname))@(string.IsNullOrEmpty(Model.CustomWishlistName) ? "" : " - " + Model.CustomWishlistName)</h1>
+            @if (count > 0 && Model.IsEditable)
+            {
+                <p>@L("Snacks you liked, ready when you are.", "السناكات اللي عجبتك، جاهزة وقت ما بدك.")</p>
+            }
+        </div>
+        @if (customList)
+        {
+            <div class="yt-wish__manage">
+                <button type="button" name="renamewishlistbutton" class="yt-wish__link" onclick="showRenameWishlistModal(@Model.ListId)">@T("Wishlist.RenameCustomWishlist")</button>
+                <button type="button" name="deletewishlistbutton" class="yt-wish__link is-danger" onclick="deleteCustomWishlist()">@T("Wishlist.DeleteWishlist")</button>
+            </div>
+        }
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.WishlistTop, additionalData = Model })
+
+    @if (hasLists)
+    {
+        <nav class="yt-wish__lists" aria-label="@L("Your lists", "قوائمك")">
+            @if (Model.CustomWishlistItems.Any())
+            {
+                <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" aria-current="@(customList ? null : "page")">@T("Wishlist.Default")</a>
+                @foreach (var list in Model.CustomWishlistItems)
+                {
+                    <a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST, new { list = list.Id })" aria-current="@(Model.ListId == list.Id ? "page" : null)">@list.Name</a>
+                }
+            }
+            <button type="button" onclick="showAddWishlistModal(0)"><span aria-hidden="true">+</span> @L("New list", "قائمة جديدة")</button>
+        </nav>
+        @foreach (var list in Model.CustomWishlistItems)
+        {
+            @await Html.PartialAsync("_RenameWishlistModal", (list.Id, list.Name))
+        }
+        @await Html.PartialAsync("_AddWishlistModal", 0)
+    }
+
+    <div data-yt-wish data-all="@L("Add all to cart", "أضف الكل للسلة")" data-some="@L("Add selected to cart", "أضف المحدد للسلة")" data-added="@L("Added to your cart", "انضاف للسلة")" data-copied="@L("Copied", "انتسخ")">
+        @if (count > 0)
+        {
+            @if (Model.Warnings.Count > 0)
+            {
+                <div class="message-error"><ul>@foreach (var warning in Model.Warnings) { <li>@warning</li> }</ul></div>
+            }
+            <form asp-route="@NopRouteNames.General.WISHLIST" method="post" id="wishlist-form" asp-route-list="@Model.ListId">
+                <div class="yt-wish__bar">
+                    <p>@countText</p>
+                    @if (Model.IsEditable)
+                    {
+                        <button type="submit" name="updatecart" value="1" id="updatecart" class="button-2 update-wishlist-button">@T("Wishlist.UpdateCart")</button>
+                    }
+                    @if (Model.DisplayAddToCart && Model.Items.Any(i => i.Warnings.Count == 0))
+                    {
+                        <button type="submit" name="addtocartbutton" value="1" class="yt-wish__cta wishlist-add-to-cart-button"><svg class="yt-i" aria-hidden="true"><use href="#i-cart" /></svg><span data-yt-cta>@T("ShoppingCart.AddToCart")</span></button>
+                    }
+                </div>
+                <ul class="yt-wish__grid">
+                    @foreach (var item in Model.Items)
+                    {
+                        var url = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName });
+                        var photo = (await pictureService.GetPicturesByProductIdAsync(item.ProductId, 1)).FirstOrDefault();
+                        var photoUrl = photo != null ? (await pictureService.GetPictureUrlAsync(photo, 415)).Url : item.Picture.ImageUrl;
+                        // sold out, or another reason shown on the card: the server would refuse it
+                        var canAdd = Model.DisplayAddToCart && item.Warnings.Count == 0;
+                        <li class="yt-wish-card" data-id="@item.Id">
+                            @if (Model.ShowProductImages)
+                            {
+                                <a class="yt-wish-card__photo" href="@url" tabindex="-1" aria-hidden="true"><img src="@photoUrl" alt="" width="415" height="415" loading="lazy" /></a>
+                            }
+                            @if (canAdd)
+                            {
+                                <label class="yt-wish-card__pick"><input type="checkbox" name="addtocart" value="@item.Id" aria-label="@L("Select", "اختار") @item.ProductName" /><svg class="yt-i" aria-hidden="true"><use href="#i-check" /></svg></label>
+                            }
+                            @if (Model.IsEditable)
+                            {
+                                <button type="submit" name="updatecart" value="1" class="yt-wish-card__remove" data-yt-remove="" title="@T("ShoppingCart.Remove")" aria-label="@T("ShoppingCart.Remove") @item.ProductName" onclick="document.getElementById('removefromcart@(item.Id)').checked = true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+                                <input type="checkbox" hidden name="removefromcart" id="removefromcart@(item.Id)" value="@item.Id" />
+                            }
+                            <div class="yt-wish-card__body">
+                                <h2><a href="@url">@item.ProductName</a></h2>
+                                @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                                {
+                                    <div class="yt-wish-card__note">@Html.Raw(item.AttributeInfo)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.RecurringInfo))
+                                {
+                                    <div class="yt-wish-card__note">@Html.Raw(item.RecurringInfo)</div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.RentalInfo))
+                                {
+                                    <div class="yt-wish-card__note">@Html.Raw(item.RentalInfo)</div>
+                                }
+                                @if (Model.IsEditable && item.AllowItemEditing)
+                                {
+                                    var editUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }, webHelper.GetCurrentRequestProtocol());
+                                    editUrl = webHelper.ModifyQueryString(editUrl, "updatecartitemid", item.Id.ToString());
+                                    editUrl = webHelper.ModifyQueryString(editUrl, "customwishlistid", Model.ListId?.ToString() ?? "null");
+                                    <a class="yt-wish__link" href="@editUrl">@T("Common.Edit")</a>
+                                }
+                                <div class="yt-wish-card__row">
+                                    <span class="yt-wish-card__price">@item.UnitPrice</span>
+                                    @if (!Model.IsEditable)
+                                    {
+                                        <span class="yt-wish-card__note">@T("ShoppingCart.Quantity"): @item.Quantity</span>
+                                    }
+                                    else if (item.AllowedQuantities.Count > 0)
+                                    {
+                                        <select name="itemquantity@(item.Id)" class="yt-wish-card__select" aria-label="@T("ShoppingCart.Quantity")">
+                                            @foreach (var qty in item.AllowedQuantities)
+                                            {
+                                                <option selected="@qty.Selected" value="@qty.Value">@qty.Value</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <span class="yt-wish-card__qty" dir="ltr">
+                                            <button type="button" data-yt-step="-1" disabled="@(item.Quantity < 2)" aria-label="@L("One less", "نقّص واحد")">&minus;</button>
+                                            <input name="itemquantity@(item.Id)" type="text" inputmode="numeric" maxlength="5" value="@item.Quantity" data-was="@item.Quantity" aria-label="@T("ShoppingCart.Quantity")" />
+                                            <button type="button" data-yt-step="1" aria-label="@L("One more", "زيد واحد")">+</button>
+                                        </span>
+                                    }
+                                </div>
+                                @if (item.Quantity > 1)
+                                {
+                                    <p class="yt-wish-card__note">@T("ShoppingCart.ItemTotal"): <b>@item.SubTotal</b></p>
+                                }
+                                @if (!string.IsNullOrEmpty(item.Discount))
+                                {
+                                    <p class="yt-wish-card__note">@T("ShoppingCart.ItemYouSave", item.Discount)</p>
+                                    if (item.MaximumDiscountedQty.HasValue)
+                                    {
+                                        <p class="yt-wish-card__note">@T("ShoppingCart.MaximumDiscountedQty", item.MaximumDiscountedQty.Value)</p>
+                                    }
+                                }
+                                @if (item.Warnings.Count > 0)
+                                {
+                                    <div class="message-error"><ul>@foreach (var warning in item.Warnings) { <li>@Html.Raw(warning)</li> }</ul></div>
+                                }
+                                @if (hasLists && Model.CustomWishlistItems.Any())
+                                {
+                                    <label class="yt-wish-card__move">
+                                        <span>@L("List", "القائمة")</span>
+                                        <select name="moveToCustomWishlist@(item.Id)" onchange="AjaxCart.moveToCustomWishlist('@Url.RouteUrl(NopRouteNames.Ajax.MOVE_CART_TO_CUSTOM_WISHLIST)', @item.Id, this.value);return false;">
+                                            <option value="0">@T("Wishlist.Default")</option>
+                                            @foreach (var list in Model.CustomWishlistItems)
+                                            {
+                                                <option value="@list.Id" selected="@(Model.ListId == list.Id)">@list.Name</option>
+                                            }
+                                        </select>
+                                    </label>
+                                }
+                                @if (canAdd)
+                                {
+                                    <button type="button" class="yt-wish-card__add" data-yt-add="" hidden>@T("ShoppingCart.AddToCart")</button>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+                @if (Model.DisplayTaxShippingInfo)
+                {
+                    var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    <div class="tax-shipping-info">@T(inclTax ? "Wishlist.TaxShipping.InclTax" : "Wishlist.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))</div>
+                }
+                <input type="hidden" name="listId" value="@Model.ListId" />
+            </form>
+            @if (Model.IsEditable)
+            {
+                var wishlistUrl = Url.RouteUrl(NopRouteNames.General.WISHLIST, new { customerGuid = Model.CustomerGuid, list = Model.ListId }, webHelper.GetCurrentRequestProtocol());
+                <section class="yt-wish__share" aria-labelledby="yt-wish-share">
+                    <div>
+                        <h2 id="yt-wish-share">@L("Share your wishlist", "شارك قائمتك")</h2>
+                        <p>@L("Send it to someone who likes surprising you.", "ابعتها لحدا بحب يفاجئك.")</p>
+                    </div>
+                    <div class="yt-wish__share-actions">
+                        <a class="button-2" href="@wishlistUrl" data-yt-copy="">@L("Copy link", "انسخ الرابط")</a>
+                        @if (Model.EmailWishlistEnabled)
+                        {
+                            <a class="button-2 email-a-friend-wishlist-button" href="@Url.RouteUrl(NopRouteNames.Standard.EMAIL_WISHLIST, new { wishlistId = Model.ListId })">@T("Wishlist.EmailAFriend")</a>
+                        }
+                    </div>
+                </section>
+            }
+        }
+        else
+        {
+            <div class="yt-wish__empty">
+                <img src="~/Themes/Yumtrip/Content/images/moods/sweet.webp?v=1" width="1040" height="1000" alt="" />
+                <div>
+                    <h2>@L("No snacks here yet", "لسه ما في سناكات هون")</h2>
+                    @if (Model.IsEditable)
+                    {
+                        <p>@L("Press the heart on any snack you like, and it will wait for you here.", "اكبس على القلب عند أي سناك بعجبك، وبتلاقيه مستنيك هون.")</p>
+                    }
+                    <a class="yt-wish__cta" href="@Url.RouteUrl("NewProducts")">@L("Find a snack", "دوّر على سناك")</a>
+                </div>
+            </div>
+        }
+    </div>
+    @if (customList)
+    {
+        <script asp-location="Footer">
+            function deleteCustomWishlist() {
+                if (confirm('@T("Common.AreYouSure")')) AjaxCart.deleteCustomWishlist('@Url.RouteUrl(NopRouteNames.Ajax.DELETE_CUSTOM_WISHLIST, new { wishlistId = Model.ListId })');
+            }
+        </script>
+    }
+    <script src="~/Themes/Yumtrip/Content/js/wishlist-page.js" asp-append-version="true" asp-location="Footer"></script>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.WishlistBottom, additionalData = Model })
+</div>

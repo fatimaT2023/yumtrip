@@ -29,7 +29,7 @@
                 (Code: "AS", Name: L("Asia", "آسيا"), Detail: L("Sweet. Spicy. Unexpected.", "حلو. حار. ومش متوقّع."), Countries: L("Japan, Korea & Thailand", "اليابان، كوريا وتايلاند"), Path: "asian-snacks"),
                 (Code: "AM", Name: L("Americas", "أمريكا"), Detail: L("Big crunch. Bigger flavours.", "قرمشة كبيرة. ونكهات أكبر."), Countries: L("USA, Mexico & Canada", "أمريكا، المكسيك وكندا"), Path: "american-snacks"),
                 (Code: "EU", Name: L("Europe", "أوروبا"), Detail: L("Your sweetest little escape.", "رحلة حلوة على ذوقك."), Countries: L("UK, Italy & Germany", "بريطانيا، إيطاليا وألمانيا"), Path: "european-snacks"),
-                (Code: "AR", Name: L("Arab world", "العالم العربي"), Detail: L("Familiar flavours. New favourites.", "نكهات من البيت. ومفضّلين جداد."), Countries: L("Jordan, Gulf & Turkey", "الأردن، الخليج وتركيا"), Path: "arabic-snacks")
+                (Code: "AR", Name: L("MENA region", "الشرق الأوسط وشمال أفريقيا"), Detail: L("Familiar flavours. New favourites.", "نكهات من البيت. ومفضّلين جداد."), Countries: L("Jordan, Gulf & Turkey", "الأردن، الخليج وتركيا"), Path: "arabic-snacks")
             };
         }
         @{
@@ -63,7 +63,7 @@
                         @L("Open the case.", "افتح الشنطة،")<br />
                         <em>@L("Taste the", "ودوق") <span>@L("world.", "العالم.")<svg class="yt-hero__swoosh" viewBox="0 0 236 28" preserveAspectRatio="none" aria-hidden="true"><path d="M5 23Q118 -8 231 15" /></svg></span></em>
                     </h1>
-                    <p class="yt-hero__lead">@L("Snacks from Asia, the Americas, Europe and the Arab world, packed in one order and delivered across Jordan.", "سناكات من آسيا وأمريكا وأوروبا والعالم العربي، بطلب واحد بوصلك وين ما كنت بالأردن.")</p>
+                    <p class="yt-hero__lead">@L("Snacks from Asia, the Americas, Europe and the MENA region, packed in one order and delivered across Jordan.", "سناكات من آسيا وأمريكا وأوروبا والشرق الأوسط وشمال أفريقيا، بطلب واحد بوصلك وين ما كنت بالأردن.")</p>
                     <div class="yt-hero__actions">
                         <a class="yt-hero__cta" href="#yt-regions">@L("Shop the snacks", "تسوّق السناكات")<svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
                         <a class="yt-hero__link" href="#yt-home-picks">@L("See our picks", "شوف اختياراتنا")</a>
@@ -112,6 +112,7 @@
                 }
             </nav>
         </section>
+        <partial name="_OrderOnTheWay" />
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
         @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "HomepageText" })
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })

@@ -1,0 +1,89 @@
+@model InvitePageModel
+@{
+    const string R = InviteFriendsDefaults.Resources + ".";
+    Layout = "_ColumnsTwo";
+    NopHtml.AddTitleParts(T(R + "Title").Text);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-invite-page");
+    var message = string.Format(T(R + "Message").Text, Model.Link);
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = InviteFriendsDefaults.NavigationTab })
+}
+<link rel="stylesheet" href="~/Plugins/Misc.InviteFriends/Content/invite.css" asp-append-version="true" />
+<div class="page account-page yi-page">
+    <div class="page-title"><h1>@T(R + "Title")</h1></div>
+    <div class="page-body">
+        <section class="yi-panel yi-share" aria-labelledby="yi-headline">
+            <div class="yi-share__top">
+                <h2 id="yi-headline">@string.Format(T(R + "Headline").Text, Model.Points)</h2>
+                @if (Model.Worth != null)
+                {
+                    <p>@string.Format(T(R + "Worth").Text, Model.Worth)</p>
+                }
+            </div>
+            <div class="yi-share__body">
+                <label for="yi-link">@T(R + "YourLink")</label>
+                <div class="yi-copy">
+                    <input id="yi-link" type="text" readonly dir="ltr" value="@Model.Link" />
+                    <button type="button" class="button-2" id="yi-copy" data-done="@T(R + "Copied")"><span aria-live="polite">@T(R + "Copy")</span></button>
+                </div>
+                <a class="yi-whatsapp" href="https://wa.me/?text=@Uri.EscapeDataString(message)" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z" /><path d="M9 8.2c-.6 3.400 3 7 6.600 6.700l.5-1.700-2-1-1 .9c-1-.4-1.900-1.300-2.300-2.300l.9-1-.9-2z" /></svg>@T(R + "WhatsApp")</a>
+                <p class="yi-hint">@T(R + "WhatsAppHint")</p>
+            </div>
+        </section>
+
+        <dl class="yi-stats">
+            <div><dt>@T(R + "Joined")</dt><dd>@Model.Joined</dd></div>
+            <div><dt>@T(R + "Rewarded")</dt><dd>@Model.Rewarded</dd></div>
+            <div><dt>@T(R + "Earned")</dt><dd>@Model.Earned</dd></div>
+        </dl>
+
+        <div class="yi-more">
+            <section>
+                <h2>@T(R + "How")</h2>
+                <ol class="yi-steps">
+                    <li>@T(R + "Step1")</li>
+                    <li>@T(R + "Step2")</li>
+                    <li>@string.Format(T(R + "Step3").Text, Model.Points)</li>
+                </ol>
+                <p class="yi-rules">@T(R + "Rules")@if (Model.ValidDays > 0)
+                {
+                    <text> @string.Format(T(R + "Validity").Text, Model.ValidDays)</text>
+                }</p>
+            </section>
+            <section>
+                <h2>@T(R + "YourInvites")</h2>
+                @if (Model.Invites.Count == 0)
+                {
+                    <p class="yi-none">@T(R + "None")</p>
+                }
+                else
+                {
+                    <ul class="yi-list">
+                        @foreach (var invite in Model.Invites)
+                        {
+                            <li>
+                                <div><strong>@string.Format(T(R + "Friend").Text, invite.Number)</strong><span>@string.Format(T(R + "JoinedOn").Text, invite.Date)</span></div>
+                                <span class="yi-state yi-state--@invite.Status.ToString().ToLowerInvariant()">@(invite.Status switch
+                                {
+                                    ReferralStatus.Rewarded => string.Format(T(R + "Got").Text, invite.Points),
+                                    ReferralStatus.Reversed => T(R + "TakenBack").Text,
+                                    _ => T(R + "Waiting").Text
+                                })</span>
+                            </li>
+                        }
+                    </ul>
+                    @if (Model.Joined > Model.Invites.Count)
+                    {
+                        <p class="yi-hint">@string.Format(T(R + "Latest").Text, Model.Invites.Count)</p>
+                    }
+                }
+                <p class="yi-hint">@T(R + "Privacy")</p>
+                <a class="yi-balance" href="@Url.Content("~/rewardpoints/history")">@T(R + "Balance")</a>
+            </section>
+        </div>
+    </div>
+</div>
+<script src="~/Plugins/Misc.InviteFriends/Content/invite.js" asp-append-version="true" asp-location="Footer"></script>

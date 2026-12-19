@@ -1,0 +1,77 @@
+@model MixModel
+@{
+    const string R = SavedMixesDefaults.Resources + ".";
+    const string V = SavedMixesDefaults.ViewPath;
+    const string Go = SavedMixesDefaults.Route;
+    Layout = "_ColumnsOne";
+    var title = Model.Id > 0 ? Model.Name : T(R + "NewTitle").Text;
+    NopHtml.AddTitleParts(title);
+    NopHtml.AppendPageCssClassParts("html-mix-page");
+    var off = Model.Items.Any(item => item.Buyable == 0);
+}
+<link rel="stylesheet" href="~/Plugins/Widgets.SavedMixes/Content/mixes.css" asp-append-version="true" />
+<div class="page ym-page">
+    @if (!Model.IsGuest)
+    {
+        <a class="ym-back" asp-route="@(Go + "List")">@T(R + "Back")</a>
+    }
+    <div class="page-title"><h1>@title</h1></div>
+    @if (Model.Notice != null)
+    {
+        <p class="ym-flash" role="status">@Model.Notice</p>
+    }
+    <div class="ym-edit">
+        <form class="ym-panel ym-mix" id="ym-form" method="post" asp-route="@(Go + "Save")" autocomplete="off" data-guest="@(Model.IsGuest ? "1" : null)"
+              data-total="@Url.RouteUrl(Go + "Total")" data-here="@Url.RouteUrl(Go + (Model.Id > 0 ? "Edit" : "New"), Model.Id > 0 ? new { id = Model.Id } : null)"
+              data-name-needed="@T(R + "NameNeeded")" data-items-needed="@T(R + "ItemsNeeded")" data-failed="@T(R + "Failed")" data-max="@SavedMixesDefaults.MaxItems">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="ym-mix__head">
+                <label for="ym-name">@T(R + "Name")</label>
+                <input type="text" id="ym-name" name="name" value="@Model.Name" maxlength="@SavedMixesDefaults.NameLength" placeholder="@T(R + "NameHint")" aria-describedby="ym-error" />
+            </div>
+            @if (off)
+            {
+                <p class="ym-warn" role="status">@T(R + "SomeUnavailable")</p>
+            }
+            <ul class="ym-rows" aria-live="off">
+                @foreach (var item in Model.Items)
+                {
+                    @await Html.PartialAsync(V + "_Row.cshtml", item)
+                }
+            </ul>
+            <p class="ym-none ym-empty" hidden="@(Model.Items.Count > 0)">@T(R + "Empty")</p>
+            <p class="ym-total"><span>@T(R + "Total")</span> <strong aria-live="polite">@Model.Total</strong></p>
+            <p class="ym-error" id="ym-error" role="alert">@Model.Error</p>
+            <div class="ym-buttons">
+                <button type="submit" class="button-1 ym-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z" /></svg>@T(R + (Model.Id > 0 ? "SaveChanges" : "SaveMine"))</button>
+                <button type="submit" class="button-2 ym-cart" formnovalidate asp-route="@(Go + "Cart")">@T(R + "AddToCart")</button>
+            </div>
+            <div class="ym-result" role="status" data-title="@T(R + "NotAdded")"></div>
+            @if (Model.IsGuest)
+            {
+                <dialog class="ym-dialog" aria-labelledby="ym-ask">
+                    <button type="button" class="ym-dialog__close" aria-label="@T(R + "Close")">×</button>
+                    <h2 id="ym-ask">@T(R + "GuestTitle")</h2>
+                    <p>@T(R + "GuestText")</p>
+                    <div class="ym-buttons">
+                        <button type="submit" class="button-1" name="go" value="login">@T(R + "Login")</button>
+                        <button type="submit" class="button-2" name="go" value="register">@T(R + "Register")</button>
+                    </div>
+                </dialog>
+            }
+        </form>
+        <section class="ym-pick" aria-labelledby="ym-pick-title" data-find="@Url.RouteUrl(Go + "Find")">
+            <h2 id="ym-pick-title">@T(R + "Pick")</h2>
+            <input type="search" class="ym-search" placeholder="@T(R + "Search")" aria-label="@T(R + "Search")" autocomplete="off" />
+            <div class="ym-regions">
+                <button type="button" data-region="0" aria-pressed="true">@T(R + "All")</button>
+                @foreach (var region in Model.Regions)
+                {
+                    <button type="button" data-region="@region.Id" aria-pressed="false">@region.Name</button>
+                }
+            </div>
+            <div class="ym-cards">@await Html.PartialAsync(V + "_Picker.cshtml", Model.Picker)</div>
+        </section>
+    </div>
+</div>
+<script src="~/Plugins/Widgets.SavedMixes/Content/mixes.js" asp-append-version="true" asp-location="Footer"></script>

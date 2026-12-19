@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputPath>bin\package\Widgets.SavedMixes\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <NopBin>..\..\Presentation\Nop.Web\bin\Debug\net10.0\</NopBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compiled against the built store, so building the plugin never touches the running site -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="Nop.Core" HintPath="$(NopBin)Nop.Core.dll" Private="false" />
+    <Reference Include="Nop.Data" HintPath="$(NopBin)Nop.Data.dll" Private="false" />
+    <Reference Include="Nop.Services" HintPath="$(NopBin)Nop.Services.dll" Private="false" />
+    <Reference Include="FluentMigrator" HintPath="$(NopBin)FluentMigrator.dll" Private="false" />
+    <Reference Include="FluentMigrator.Abstractions" HintPath="$(NopBin)FluentMigrator.Abstractions.dll" Private="false" />
+    <Reference Include="Nop.Web.Framework" HintPath="$(NopBin)Nop.Web.Framework.dll" Private="false" />
+    <Reference Include="Nop.Web" HintPath="$(NopBin)Nop.Web.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="plugin.json;logo.png;Views\**;Content\**" />
+    <Content Include="plugin.json;logo.png;Views\**;Content\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

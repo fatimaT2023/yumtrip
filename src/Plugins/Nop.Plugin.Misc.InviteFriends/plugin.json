@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Yumtrip Invite Friends",
+  "SystemName": "Misc.InviteFriends",
+  "Version": "1.0.0",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Yumtrip",
+  "DisplayOrder": 4,
+  "FileName": "Nop.Plugin.Misc.InviteFriends.dll",
+  "Description": "Invite friends and earn reward points: every customer has a personal link, and gets points once when an invited friend's first order is paid and completed."
+}

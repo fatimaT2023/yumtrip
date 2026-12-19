@@ -1,0 +1,68 @@
+@model (int OrderId, bool Allowed, string Mode)
+@*Returns on an order: open for 7 days from the delivery date (when the order was set to Complete without a shipment, from that moment), for physical products only (no gift cards).
+  nopCommerce's own rule (Allowed) still applies: order complete and something left to return.
+  Mode: "strip" (order page), "button" (My orders). The same 7 days are checked in Views/ReturnRequest/ReturnRequest.cshtml. Styles: shop.css section 25*@
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Shipping
+@inject Nop.Services.Orders.IOrderService returnOrders
+@inject Nop.Services.Orders.IReturnRequestService returnRequests
+@inject Nop.Services.Shipping.IShipmentService returnShipments
+@inject Nop.Services.Catalog.IProductService returnProducts
+@inject Nop.Services.Helpers.IDateTimeHelper returnTime
+@{
+    const int returnDays = 7;
+    var order = await returnOrders.GetOrderByIdAsync(Model.OrderId);
+    if (order == null || order.Deleted || order.ShippingStatus == ShippingStatus.ShippingNotRequired)
+        return;
+    var delivered = order.ShippingStatus == ShippingStatus.Delivered ? (await returnShipments.GetShipmentsByOrderIdAsync(order.Id)).Max(s => s.DeliveryDateUtc) : null;
+    if (order.OrderStatus == OrderStatus.Complete)
+        delivered ??= (await returnOrders.GetOrderNotesByOrderIdAsync(order.Id)).Where(n => n.Note.StartsWith("Order status has been")).Max(n => (DateTime?)n.CreatedOnUtc);
+    if (!delivered.HasValue)
+        return;
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var until = delivered.Value.AddDays(returnDays);
+    var open = Model.Allowed && DateTime.UtcNow < until;
+    if (open)
+    {
+        open = false;
+        foreach (var item in (await returnRequests.GetReturnRequestAvailabilityAsync(order.Id)).ReturnableOrderItems.Where(i => i.AvailableQuantityForReturn > 0))
+            open |= await returnProducts.GetProductByIdAsync(item.OrderItem.ProductId) is { IsGiftCard: false, IsShipEnabled: true };
+    }
+    var url = Url.RouteUrl(NopRouteNames.Standard.RETURN_REQUEST, new { orderId = order.Id });
+    var requested = false;
+    if (Model.Mode == "strip")
+        foreach (var item in await returnOrders.GetOrderItemsAsync(order.Id))
+            requested |= (await returnRequests.SearchReturnRequestsAsync(order.StoreId, order.CustomerId, item.Id, pageSize: 1)).Any();
+    var day = (await returnTime.ConvertToUserTimeAsync(until, DateTimeKind.Utc)).ToString("d MMM yyyy");
+}
+@if (Model.Mode == "button")
+{
+    if (open)
+    {
+        <button type="button" class="button-2 return-items-button" onclick="setLocation('@url')">@L("Return items", "إرجاع منتجات")</button>
+    }
+}
+else if (open || requested)
+{
+    <section class="yt-ret-offer" aria-label="@L("Returns", "الإرجاع")">
+        <svg class="yt-i" aria-hidden="true"><use href="#i-package" /></svg>
+        <div>
+            <p class="yt-ret-offer__title">@(open ? L("Want to send something back?", "بدك ترجّع إشي؟") : L("You asked to return items from this order", "طلبت إرجاع من هاد الطلب"))</p>
+            <p>@(open
+                ? L($"Unopened items can be returned until {day}.", $"المنتجات المسكّرة بترجع لغاية {day}.")
+                : L("Follow it in your return requests.", "تابعه من طلبات الإرجاع."))</p>
+        </div>
+        <div class="yt-ret-offer__go">
+            @if (requested)
+            {
+                <a class="yt-ret-btn yt-ret-btn--light" href="@Url.RouteUrl(NopRouteNames.Standard.CUSTOMER_RETURN_REQUESTS)">@L("My return requests", "طلبات الإرجاع")</a>
+            }
+            @if (open)
+            {
+                <a class="yt-ret-btn" href="@url">@L("Return items", "إرجاع منتجات")</a>
+            }
+        </div>
+    </section>
+}

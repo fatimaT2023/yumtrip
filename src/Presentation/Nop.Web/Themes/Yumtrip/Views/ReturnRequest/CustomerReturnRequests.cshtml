@@ -1,0 +1,107 @@
+@model CustomerReturnRequestsModel
+@*My account > Return requests: one card for each returned product, with where it stands. Styles: shop.css section 25*@
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Orders
+@inject Nop.Services.Orders.IReturnRequestService returnService
+@inject Nop.Services.Orders.IOrderService orderService
+@inject Nop.Services.Media.IPictureService pictureService
+@inject Nop.Services.Localization.ILocalizationService texts
+@inject Nop.Services.Localization.ILanguageService languages
+@{
+    Layout = "_ColumnsTwo";
+    NopHtml.AddTitleParts(T("PageTitle.Account").Text);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-return-request-list-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    // the reason and the wish are saved in the language they were sent in: show them in this one when they are still on the store's lists
+    var known = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var all = await languages.GetAllLanguagesAsync();
+    foreach (var reason in await returnService.GetAllReturnRequestReasonsAsync())
+    {
+        known[reason.Name] = await texts.GetLocalizedAsync(reason, x => x.Name);
+        foreach (var language in all)
+            known[await texts.GetLocalizedAsync(reason, x => x.Name, language.Id)] = await texts.GetLocalizedAsync(reason, x => x.Name);
+    }
+    foreach (var action in await returnService.GetAllReturnRequestActionsAsync())
+    {
+        known[action.Name] = await texts.GetLocalizedAsync(action, x => x.Name);
+        foreach (var language in all)
+            known[await texts.GetLocalizedAsync(action, x => x.Name, language.Id)] = await texts.GetLocalizedAsync(action, x => x.Name);
+    }
+    string Say(string saved) => known.GetValueOrDefault(saved, saved);
+    // "Items repaired" means a replacement here: snacks are not repaired
+    (string Css, string Name, string Next) Status(ReturnRequestStatus status) => status switch
+    {
+        ReturnRequestStatus.Received => ("is-good", L("Item received", "وصلنا المنتج"), L("We have the item and are finishing your request.", "المنتج صار عنا، وعم نكمّل طلبك.")),
+        ReturnRequestStatus.ReturnAuthorized => ("is-good", L("Approved", "انقبل"), L("Keep the item sealed until it is back with us.", "خلّي المنتج مسكّر لحد ما يرجعلنا.")),
+        ReturnRequestStatus.ItemsRepaired => ("is-good", L("Replaced", "انبدل"), L("This return is finished.", "خلص هاد الإرجاع.")),
+        ReturnRequestStatus.ItemsRefunded => ("is-good", L("Refunded", "رجع المبلغ"), L("This return is finished.", "خلص هاد الإرجاع.")),
+        ReturnRequestStatus.RequestRejected => ("is-no", L("Not accepted", "ما انقبل"), L("Contact us if you have a question about it.", "احكي معنا إذا عندك سؤال عنه.")),
+        ReturnRequestStatus.Cancelled => ("is-no", L("Cancelled", "انلغى"), null),
+        _ => ("is-wait", L("Being reviewed", "قيد المراجعة"), L("We will look at it and update it here.", "رح نراجعه ونحدّثه هون."))
+    };
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.ReturnRequests })
+}
+<div class="page account-page return-request-list-page yt-ret">
+    <div class="page-title">
+        <h1>@T("Account.MyAccount") - @L("Return requests", "طلبات الإرجاع")</h1>
+    </div>
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerReturnRequestsTop, additionalData = Model })
+        @if (Model.Items.Count == 0)
+        {
+            <section class="yt-ret-note">
+                <span class="yt-ret-note__icon" aria-hidden="true"><svg class="yt-i"><use href="#i-package" /></svg></span>
+                <h2>@L("No return requests", "ما عندك طلبات إرجاع")</h2>
+                <p>@L("Unopened items can be returned within 7 days of delivery, from the order's page.", "المنتجات المسكّرة بترجع خلال 7 أيام من التوصيل، من صفحة الطلب.")</p>
+                <div class="yt-ret-note__go"><a class="yt-ret-btn" href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_ORDERS)">@L("My orders", "طلباتي")</a></div>
+            </section>
+        }
+        else
+        {
+            <ul class="yt-ret-list">
+                @foreach (var item in Model.Items)
+                {
+                    var request = await returnService.GetReturnRequestByIdAsync(item.Id);
+                    var status = Status(request.ReturnRequestStatus);
+                    var orderItem = await orderService.GetOrderItemByIdAsync(request.OrderItemId);
+                    var order = await orderService.GetOrderByIdAsync(orderItem.OrderId);
+                    var photo = (await pictureService.GetPicturesByProductIdAsync(item.ProductId, 1)).FirstOrDefault();
+                    <li>
+                        <img src="@(photo != null ? (await pictureService.GetPictureUrlAsync(photo, 200)).Url : await pictureService.GetDefaultPictureUrlAsync(200))" alt="" width="96" height="96" loading="lazy" />
+                        <div class="yt-ret-list__main">
+                            <p class="yt-ret-list__number">@L("Return", "إرجاع") <bdi>#@item.CustomNumber</bdi>, <a href="@Url.RouteUrl(NopRouteNames.Standard.ORDER_DETAILS, new { orderId = order.Id })">@L("order", "طلب") <bdi>#@order.CustomOrderNumber</bdi></a></p>
+                            <h2><a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">@item.ProductName</a> <bdi dir="ltr">× @item.Quantity</bdi></h2>
+                            @if (status.Next != null)
+                            {
+                                <p class="yt-ret-list__next">@status.Next</p>
+                            }
+                            <dl>
+                                <div><dt>@L("Sent", "انبعت")</dt><dd>@item.CreatedOn.ToString("d MMM yyyy")</dd></div>
+                                @if (!string.IsNullOrEmpty(item.ReturnReason))
+                                {
+                                    <div><dt>@L("Reason", "السبب")</dt><dd>@Say(item.ReturnReason)</dd></div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.ReturnAction))
+                                {
+                                    <div><dt>@L("You asked for", "طلبت")</dt><dd>@Say(item.ReturnAction)</dd></div>
+                                }
+                                @if (!string.IsNullOrEmpty(item.Comments))
+                                {
+                                    <div class="is-wide"><dt>@L("Your note", "ملاحظتك")</dt><dd>@item.Comments</dd></div>
+                                }
+                            </dl>
+                        </div>
+                        <span class="yt-ret-list__status @status.Css">@status.Name</span>
+                    </li>
+                }
+            </ul>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerReturnRequestsBottom, additionalData = Model })
+    </div>
+</div>

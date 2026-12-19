@@ -1,0 +1,46 @@
+@model ProductDetailsModel.GiftCardModel
+@{
+    string L(string en, string arabic) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? arabic : en;
+    var isVirtual = Model.GiftCardType == Nop.Core.Domain.Catalog.GiftCardType.Virtual;
+}
+@if (Model.IsGiftCard)
+{
+    <div class="giftcard yt-gift">
+        <fieldset>
+            <legend>@L("Who is it for?", "لمين الهدية؟")</legend>
+            <div>
+                <label for="@Html.IdFor(m => m.RecipientName)">@L("Their name", "اسم المستلم")</label>
+                <input asp-for="RecipientName" class="recipient-name" maxlength="100" autocomplete="off" aria-required="true" />
+            </div>
+            @if (isVirtual)
+            {
+                <div>
+                    <label for="@Html.IdFor(m => m.RecipientEmail)">@L("Their email", "إيميل المستلم")</label>
+                    <input asp-for="RecipientEmail" type="email" class="recipient-email" maxlength="200" autocomplete="off" dir="ltr" aria-required="true" />
+                </div>
+            }
+            <div class="yt-gift__wide">
+                <label for="@Html.IdFor(m => m.Message)">@L("Your message (optional)", "رسالة الهدية (اختياري)")</label>
+                <textarea asp-for="Message" class="message" rows="3" maxlength="400" placeholder="@L("Happy birthday! Pick something tasty.", "كل عام وأنت بخير! اختار سناكاتك المفضّلة.")"></textarea>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>@L("From you", "منك")</legend>
+            <div>
+                <label for="@Html.IdFor(m => m.SenderName)">@L("Your name", "اسمك")</label>
+                <input asp-for="SenderName" class="sender-name" maxlength="100" autocomplete="name" aria-required="true" />
+            </div>
+            @if (isVirtual)
+            {
+                <div>
+                    <label for="@Html.IdFor(m => m.SenderEmail)">@L("Your email", "إيميلك")</label>
+                    <input asp-for="SenderEmail" type="email" class="sender-email" maxlength="200" autocomplete="email" dir="ltr" aria-required="true" />
+                </div>
+            }
+        </fieldset>
+        @if (isVirtual)
+        {
+            <p class="yt-gift__note">@L("We email the gift code to them once your order is paid and complete. If you order snacks with it, that is after the snacks are delivered.", "بنبعت كود الهدية على إيميل المستلم لما يندفع طلبك ويكتمل. إذا طلبت معها سناكات، بينبعت بعد توصيلها.")</p>
+        }
+    </div>
+}

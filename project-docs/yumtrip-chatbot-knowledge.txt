@@ -1,8 +1,8 @@
 ﻿YUMTRIP KNOWLEDGE FILE / ملف معلومات متجر Yumtrip
 
 ABOUT / عن المتجر
-Yumtrip is an online snack shop in Jordan with 60 snacks from four regions: Asia, the Americas, Europe and the Arab world. The site works in Arabic and English.
-Yumtrip متجر سناكات أونلاين بالأردن، فيه 60 سناك من أربع مناطق: آسيا، أمريكا، أوروبا، والعالم العربي. الموقع بالعربي والإنجليزي.
+Yumtrip is an online snack shop in Jordan with 60 snacks from four regions: Asia, the Americas, Europe and the MENA region (Middle East and North Africa). The site works in Arabic and English.
+Yumtrip متجر سناكات أونلاين بالأردن، فيه 60 سناك من أربع مناطق: آسيا، أمريكا، أوروبا، والشرق الأوسط وشمال أفريقيا. الموقع بالعربي والإنجليزي.
 
 HOW THE ASSISTANT SHOULD ANSWER / كيف يرد المساعد
 - Reply in the language of the customer. If they write in Arabic, reply in simple, friendly Arabic.
@@ -33,9 +33,9 @@ A: Prices can be shown in Jordanian dinar or US dollars, from the language and c
 ج: الأسعار بالدينار الأردني أو بالدولار، وبتغيّرها من القائمة فوق.
 
 Q: Do you have coupons?
-A: YUMFIRST gives 10% off a first order. Enter the code in the cart.
+A: You don't need a code. Create an account and 10% is taken off your first order automatically in the cart, if you order within 7 days.
 س: في كوبونات؟
-ج: كود YUMFIRST خصم 10% على أول طلب. اكتبه بالسلة.
+ج: ما في داعي لكود. سجّل حساب، وخصم 10% على أول طلب بينحسب تلقائيًا بالسلة إذا طلبت خلال 7 أيام.
 
 Q: Can I return a product?
 A: Unopened items can be returned within 7 days. Opened food cannot be returned.
@@ -336,7 +336,7 @@ Crunchy sesame bars bound with golden Greek honey.
 ألواح سمسم مقرمشة بعسل يوناني ذهبي.
 Page / الصفحة: /greek-sesame-honey-bars
 
-== Arabic Snacks / سناكات عربية ==
+== MENA Snacks / سناكات الشرق الأوسط وشمال أفريقيا ==
 
 Rose & Pistachio Turkish Delight / راحة الحلقوم بالورد والفستق
 Price / السعر: $4.50 (3.19 JOD)

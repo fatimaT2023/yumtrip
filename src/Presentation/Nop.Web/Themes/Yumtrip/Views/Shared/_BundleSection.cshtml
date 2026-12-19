@@ -1,0 +1,29 @@
+@*Product pages with a bundle (Product Bundles plugin): the bundle gets an address to link to, and its product names follow the store's language (bundle.js)*@
+@using Nop.Core.Domain.Catalog
+@inject Nop.Services.Catalog.IProductService productService
+@inject Nop.Services.Localization.ILocalizationService localizationService
+@inject Nop.Services.Seo.IUrlRecordService urlRecordService
+@inject Nop.Services.Plugins.IPluginService pluginService
+@inject Nop.Data.INopDataProvider dataProvider
+@functions {
+    class BundleItemRow { public int BundleId { get; set; } public int ProductId { get; set; } public int Quantity { get; set; } }
+}
+@{
+    if (ViewContext.RouteData.Values["controller"]?.ToString() != "Product" || !int.TryParse(ViewContext.RouteData.Values["productid"]?.ToString(), out var productId)
+        || await pluginService.GetPluginDescriptorBySystemNameAsync<Nop.Services.Plugins.IPlugin>("NeoSmar.Plugin.ProductBundles", Nop.Services.Plugins.LoadPluginsMode.InstalledOnly) == null)
+        return;
+
+    var rows = (await dataProvider.QueryAsync<BundleItemRow>($"SELECT i.BundleId, i.ProductId, i.Quantity FROM NS_ProductBundleItem i JOIN NS_ProductBundle b ON b.Id = i.BundleId WHERE b.Published = 1 AND b.ParentProductId = {productId} ORDER BY i.DisplayOrder, i.Id")).ToList();
+    var ids = rows.Select(item => item.ProductId).Distinct().ToList();
+    if (!ids.Any())
+        return;
+
+    //what each bundle holds, for the "Save my mix" button of the Saved Mixes plugin
+    var items = rows.GroupBy(item => item.BundleId).ToDictionary(bundle => bundle.Key.ToString(), bundle => $"{productId}-1," + string.Join(',', bundle.Select(item => $"{item.ProductId}-{Math.Max(item.Quantity, 1)}")));
+
+    var names = new Dictionary<string, string>();
+    foreach (var product in await productService.GetProductsByIdsAsync(ids.Prepend(productId).ToArray()))
+        names["/" + await urlRecordService.GetSeNameAsync(product)] = await localizationService.GetLocalizedAsync(product, x => x.Name);
+}
+<template id="yt-bundle" data-names="@System.Text.Json.JsonSerializer.Serialize(names)" data-items="@System.Text.Json.JsonSerializer.Serialize(items)"></template>
+<script src="~/Themes/Yumtrip/Content/js/bundle.js" asp-append-version="true" asp-location="Footer"></script>

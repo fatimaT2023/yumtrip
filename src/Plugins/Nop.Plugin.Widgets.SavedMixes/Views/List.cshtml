@@ -1,0 +1,78 @@
+@model MixListModel
+@{
+    const string R = SavedMixesDefaults.Resources + ".";
+    const string Go = SavedMixesDefaults.Route;
+    Layout = "_ColumnsTwo";
+    NopHtml.AddTitleParts(T(R + "Title").Text);
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-mixes-page");
+    string Names(MixModel mix, Func<MixItemModel, bool> which) => string.Join(T(R + "Title").Text.Any(c => c > 0x600) ? "، " : ", ", mix.Items.Where(which).Select(item => item.Name));
+}
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = SavedMixesDefaults.NavigationTab })
+}
+<link rel="stylesheet" href="~/Plugins/Widgets.SavedMixes/Content/mixes.css" asp-append-version="true" />
+<div class="page account-page ym-page ym-list-page">
+    <div class="page-title"><h1>@T(R + "Title")</h1></div>
+    <div class="page-body" data-failed="@T(R + "Failed")">
+        @if (Model.Notice != null)
+        {
+            <p class="ym-flash" role="status">@Model.Notice</p>
+        }
+        <div class="ym-lead">
+            <p>@T(R + (Model.Mixes.Count > 0 ? "Lead" : "None"))</p>
+            <a class="@(Model.Mixes.Count > 0 ? "button-2" : "button-1") ym-new" asp-route="@(Go + "New")">@T(R + "New")</a>
+        </div>
+        <div class="ym-list">
+            @foreach (var mix in Model.Mixes)
+            {
+                var off = Names(mix, item => item.Buyable == 0);
+                var few = Names(mix, item => item.State == MixItemState.Limited);
+                <article class="ym-panel ym-saved @(mix.Id == Model.SavedId ? "is-new" : null)">
+                    <h2><a asp-route="@(Go + "Edit")" asp-route-id="@mix.Id">@mix.Name</a></h2>
+                    <div class="ym-thumbs">
+                        @foreach (var item in mix.Items.Take(mix.Items.Count > 5 ? 4 : 5))
+                        {
+                            <span class="@(item.Buyable == 0 ? "is-off" : null)">@if (item.Picture != null)
+                            {
+                                <img src="@item.Picture" alt="@item.Name" title="@item.Name" loading="lazy" decoding="async" />
+                            }</span>
+                        }
+                        @if (mix.Items.Count > 5)
+                        {
+                            <span class="ym-thumbs__more">+@(mix.Items.Count - 4)</span>
+                        }
+                    </div>
+                    <p class="ym-total"><span>@string.Format(T(R + "Count").Text, mix.Items.Sum(item => item.Quantity))</span> <strong>@mix.Total</strong></p>
+                    @if (off.Length > 0)
+                    {
+                        <p class="ym-warn">@string.Format(T(R + "CardUnavailable").Text, off)</p>
+                    }
+                    @if (few.Length > 0)
+                    {
+                        <p class="ym-warn">@string.Format(T(R + "CardLimited").Text, few)</p>
+                    }
+                    <div class="ym-buttons">
+                        <form method="post" asp-route="@(Go + "Cart")" class="ym-add-form">
+                            <input type="hidden" name="id" value="@mix.Id" />
+                            <button type="submit" class="button-1 ym-cart" disabled="@mix.Items.All(item => item.Buyable == 0)">@T(R + "AddToCart")</button>
+                        </form>
+                        <a class="button-2" asp-route="@(Go + "Edit")" asp-route-id="@mix.Id">@T(R + "Open")</a>
+                        <details class="ym-delete">
+                            <summary>@T(R + "Delete")</summary>
+                            <form method="post" asp-route="@(Go + "Delete")">
+                                <input type="hidden" name="id" value="@mix.Id" />
+                                <p>@T(R + "DeleteAsk")</p>
+                                <button type="submit" class="ym-yes">@T(R + "DeleteYes")</button>
+                                <button type="button" class="ym-no">@T(R + "DeleteNo")</button>
+                            </form>
+                        </details>
+                    </div>
+                    <div class="ym-result" role="status" data-title="@T(R + "NotAdded")"></div>
+                </article>
+            }
+        </div>
+    </div>
+</div>
+<script src="~/Plugins/Widgets.SavedMixes/Content/mixes.js" asp-append-version="true" asp-location="Footer"></script>

@@ -1,0 +1,11 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "Yumtrip Saved Mixes",
+  "SystemName": "Widgets.SavedMixes",
+  "Version": "1.0.0",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Yumtrip",
+  "DisplayOrder": 3,
+  "FileName": "Nop.Plugin.Widgets.SavedMixes.dll",
+  "Description": "Save my mix: registered customers name a group of snacks, keep it in their account, edit it and order it again with current prices and stock."
+}
