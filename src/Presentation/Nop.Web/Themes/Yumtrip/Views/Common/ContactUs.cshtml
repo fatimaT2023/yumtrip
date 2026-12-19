@@ -1,0 +1,106 @@
+﻿@model ContactUsModel
+@{
+    Layout = "_ColumnsOne";
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    NopHtml.AddCssFileParts("~/Themes/Yumtrip/Content/css/contact.css", excludeFromBundle: true);
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.ContactUs").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-contact-page");
+}
+<div class="page contact-page yt-contact">
+    <div class="page-title">
+        <h1>@T("PageTitle.ContactUs")</h1>
+    </div>
+    <div class="page-body">
+        <aside class="yt-contact__intro" aria-label="@L("How we can help", "كيف بنقدر نساعدك")">
+            @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "ContactUs" })
+            <div class="yt-contact__illustration" aria-hidden="true">
+                <svg viewBox="0 0 320 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 124C75 184 292 157 296 65" stroke="currentColor" stroke-width="2" stroke-dasharray="6 8" />
+                    <g transform="rotate(-8 150 85)">
+                        <rect x="62" y="25" width="188" height="119" rx="20" fill="#ffe19a" stroke="#301550" stroke-width="3" />
+                        <path d="m67 34 89 65 89-65M67 134l63-52M245 134l-63-52" stroke="#301550" stroke-width="3" stroke-linejoin="round" />
+                    </g>
+                    <path d="M225 16h49a15 15 0 0 1 15 15v25a15 15 0 0 1-15 15h-22l-19 13V71h-8a15 15 0 0 1-15-15V31a15 15 0 0 1 15-15Z" fill="#ffd3e0" stroke="#301550" stroke-width="3" />
+                    <path d="M230 37h38M230 49h25" stroke="#301550" stroke-width="3" stroke-linecap="round" />
+                    <path d="m38 40 4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#ff4d85" />
+                </svg>
+            </div>
+            <div class="yt-contact__tip">
+                <svg class="yt-i" aria-hidden="true"><use href="#i-package" /></svg>
+                <div><h2>@L("Asking about an order?", "سؤالك عن طلب؟")</h2>
+                <p>@L("Include your order number so we can find it easily.", "ضيف رقم الطلب برسالتك عشان نقدر نلاقيه بسهولة.")</p></div>
+            </div>
+            <a class="yt-contact__faq" href="@Url.Content("~/#yt-faq")">@L("Explore common questions", "شوف الأسئلة الشائعة") <svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        </aside>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsTop, additionalData = Model })
+        @if (Model.SuccessfullySent)
+        {
+            <div class="result yt-contact__success" role="status">
+                <svg class="yt-i" aria-hidden="true"><use href="#i-check" /></svg>
+                <h2>@L("Message sent", "وصلتنا رسالتك")</h2>
+                @Model.Result
+                <a href="@Url.Content("~/")">@L("Back to the shop", "ارجع للمتجر")</a>
+            </div>
+        }
+        else
+        {
+            <form asp-route="@NopRouteNames.General.CONTACT_US" method="post" class="yt-contact__form">
+                <header class="yt-contact__form-head">
+                    <h2>@L("Send us a message", "ابعثلنا رسالة")</h2>
+                    <p>@L("We’ll reply to the email you enter below.", "رح نرد عليك على الإيميل اللي بتكتبه هون.")</p>
+                    <p class="yt-contact__required">@L("Fields marked * are required.", "الحقول المعلّمة بـ * مطلوبة.")</p>
+                </header>
+                <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                <section class="fieldset">
+                    <div class="form-fields">
+                        <div class="inputs">
+                            <label asp-for="FullName" asp-postfix=":"></label>
+                            <input asp-for="FullName" placeholder="@T("ContactUs.FullName.Hint")" class="fullname" autocomplete="name" />
+                            <nop-required />
+                            <span asp-validation-for="FullName"></span>
+                        </div>
+                        <div class="inputs">
+                            <label asp-for="Email" asp-postfix=":"></label>
+                            <input asp-for="Email" placeholder="@T("ContactUs.Email.Hint")" class="email" autocomplete="email" type="email" dir="ltr" />
+                            <nop-required />
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        @if (Model.SubjectEnabled)
+                        {
+                            <div class="inputs">
+                                <label asp-for="Subject" asp-postfix=":"></label>
+                                <input asp-for="Subject" placeholder="@T("ContactUs.Subject.Hint")" class="subject" />
+                                <nop-required />
+                                <span asp-validation-for="Subject"></span>
+                            </div>
+                        }
+                        <div class="inputs">
+                            <label asp-for="Enquiry" asp-postfix=":"></label>
+                            <textarea asp-for="Enquiry" placeholder="@T("ContactUs.Enquiry.Hint")" class="enquiry" rows="6"></textarea>
+                            <nop-required />
+                            <span asp-validation-for="Enquiry"></span>
+                        </div>
+
+                        @if (Model.ContactFormAttributes.Count > 0)
+                        {
+                            @await Html.PartialAsync("_ContactFormAttributes", Model.ContactFormAttributes)
+                        }
+
+                        @if (Model.DisplayCaptcha)
+                        {
+                            <nop-captcha />
+                        }
+                    </div>
+                </section>
+                <section class="buttons">
+                    <button type="submit" name="send-email" class="button-1 contact-us-button">@L("Send message", "إرسال الرسالة") <svg class="yt-i" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+                </section>
+            </form>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsBottom, additionalData = Model })
+    </div>
+</div>

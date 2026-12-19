@@ -1,12 +1,16 @@
 @inject Nop.Services.Orders.IShoppingCartService savedItems
 @inject Nop.Core.IWorkContext savedWork
 @inject Nop.Core.IStoreContext savedStore
+@inject Nop.Services.Configuration.ISettingService settingService
 @{
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     string L(string en, string arText) => ar ? arText : en;
     // product:item pairs saved in the wishlist, so their hearts are red on every page (wishlist.js)
     var saved = await savedItems.GetShoppingCartAsync(await savedWork.GetCurrentCustomerAsync(), Nop.Core.Domain.Orders.ShoppingCartType.Wishlist, (await savedStore.GetCurrentStoreAsync()).Id);
     var savedPairs = string.Join(",", saved.Select(x => $"{x.ProductId}:{x.Id}"));
+    var currencyCode = (await savedWork.GetWorkingCurrencyAsync()).CurrencyCode;
+    // the reviews page belongs to the Misc.StoreReviews plugin: no link while it is off
+    var reviewsUrl = await settingService.GetSettingByKeyAsync("storereviewssettings.enabled", false) ? Url.RouteUrl("Plugin.Misc.StoreReviews.Page") : null;
 }
 @*Yumtrip icon sprite: use anywhere with <svg class="yt-i"><use href="#i-name"/></svg>*@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -51,23 +55,34 @@
                 </details>
                 <a class="yt-flight-nav__link" href="@Url.RouteUrl("NewProducts")">@L("New arrivals", "وصل حديثًا")<span aria-hidden="true"></span></a>
                 <a class="yt-flight-nav__link" href="@Url.Content("~/about-us")">@L("Our story", "حكايتنا")</a>
+                @if (reviewsUrl != null)
+                {
+                    <a class="yt-flight-nav__link" href="@reviewsUrl">@L("Reviews", "آراءكم")</a>
+                }
             </nav>
 
             <div class="yt-actions">
                 <button type="button" class="yt-iconbtn yt-search-toggle" aria-expanded="false" aria-controls="yt-searchbar" aria-label="@L("Search", "بحث")">
                     <svg class="yt-i"><use href="#i-search" /></svg>
                 </button>
+                <button class="yt-iconbtn yt-appearance" type="button" aria-pressed="false" aria-label="@L("Switch to dark appearance", "فعّل المظهر الداكن")" data-yt-theme-toggle data-light-label="@L("Switch to dark appearance", "فعّل المظهر الداكن")" data-dark-label="@L("Switch to light appearance", "فعّل المظهر الفاتح")">
+                    <svg class="yt-i yt-appearance__moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z" /></svg>
+                    <svg class="yt-i yt-appearance__sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+                </button>
                 <details class="yt-locale">
-                    <summary><svg class="yt-i" aria-hidden="true"><use href="#i-globe" /></svg><span>@L("EN", "عربي")</span></summary>
+                    <summary aria-label="@L("Language & currency", "اللغة والعملة")"><svg class="yt-i" aria-hidden="true"><use href="#i-globe" /></svg><span>@L("EN", "عربي")</span><span class="yt-locale__code">@currencyCode</span><svg class="yt-i yt-locale__chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></svg></summary>
                     <div class="yt-locale__panel">
                         <p>@L("Language & currency", "اللغة والعملة")</p>
                         <div class="header-selectors-wrapper">
                             @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                            <div class="yt-preference"><label for="customerCurrency">@L("Currency", "العملة")</label>
                             @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                            </div>
+                            <div class="yt-preference"><span class="yt-preference__label" id="yt-language-label">@L("Language", "اللغة")</span>
                             @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                            </div>
                             @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
                         </div>
-                        <button class="yt-theme-switch" type="button" aria-pressed="false" data-yt-theme-toggle data-light-label="@L("Switch to dark appearance", "فعّل المظهر الداكن")" data-dark-label="@L("Switch to light appearance", "فعّل المظهر الفاتح")">@L("Switch to dark appearance", "فعّل المظهر الداكن")</button>
                     </div>
                 </details>
                 <div class="header-links-wrapper">
@@ -99,7 +114,8 @@
             document.documentElement.dataset.ytTheme = dark ? 'dark' : 'light';
             if (themeToggle) {
                 themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
-                themeToggle.textContent = dark ? themeToggle.dataset.darkLabel : themeToggle.dataset.lightLabel;
+                themeToggle.setAttribute('aria-label', dark ? themeToggle.dataset.darkLabel : themeToggle.dataset.lightLabel);
+                themeToggle.setAttribute('title', dark ? themeToggle.dataset.darkLabel : themeToggle.dataset.lightLabel);
             }
         };
         applyTheme();

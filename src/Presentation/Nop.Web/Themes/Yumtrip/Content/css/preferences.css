@@ -1,0 +1,45 @@
+/* Header preferences share the store's cream, plum and candy accents. */
+.yt-header .yt-appearance { flex: none; width: 44px; height: 44px; border: 1px solid #30155026; border-radius: 50%; background: #ffe19a; color: #301550; }
+.yt-header .yt-appearance:hover { background: #ffd3e0; }
+.yt-header .yt-appearance__sun { display: none; }
+html[data-yt-theme="dark"] .yt-header .yt-appearance { background: #443052; color: #ffe19a; border-color: #796189; }
+html[data-yt-theme="dark"] .yt-appearance__moon { display: none; }
+html[data-yt-theme="dark"] .yt-header .yt-appearance__sun { display: block; }
+.yt-header .yt-locale { margin-inline: 5px; }
+.yt-header .yt-locale > summary { min-height: 44px; padding-inline: 12px; border: 1px solid #30155026; border-radius: 999px; gap: 8px; font-size: 13px; }
+.yt-header .yt-locale[open] > summary { background: #e2cfff; color: #301550; }
+.yt-header .yt-locale__code { padding-inline-start: 8px; border-inline-start: 1px solid #30155030; font-size: 12px; }
+.yt-header .yt-locale summary .yt-locale__chevron { width: 13px; height: 13px; }
+.yt-header .yt-locale[open] .yt-locale__chevron { transform: rotate(180deg); }
+.yt-header .yt-locale .yt-locale__panel { box-sizing: border-box; width: 290px; padding: 24px; border: 1.5px solid #301550; border-radius: 22px; box-shadow: 0 5px 0 #301550, 0 18px 40px #30155020; z-index: 1100; }
+.yt-header .yt-locale__panel > p { margin: 0 0 20px; padding-bottom: 16px; border-bottom: 1px solid #30155020; font-size: 17px; }
+.yt-header .yt-locale .header-selectors-wrapper { gap: 18px; margin: 0; padding: 0; width: 100%; align-items: stretch; }
+.yt-header .yt-preference { display: grid; gap: 8px; text-align: start; min-width: 0; width: 100%; }
+.yt-header .yt-locale .header-selectors-wrapper > .yt-preference { width: 100% !important; }
+.yt-header .yt-preference > :is(.currency-selector, .language-selector) { width: 100%; margin: 0; float: none; }
+.yt-header .yt-preference:not(:has(select, .language-list)) { display: none; }
+.yt-header .yt-preference :is(label, .yt-preference__label) { font-size: 13px; font-weight: 700; margin: 0; }
+.yt-header .yt-locale .header-selectors-wrapper select { box-sizing: border-box; height: 48px !important; border: 1px solid #bba8cd; border-radius: 12px; padding-inline: 14px 32px; background-color: #fffaf2; color: #301550; font-size: 15px; cursor: pointer; }
+.yt-header :is(.yt-locale summary, .yt-appearance, .yt-locale select):focus-visible { outline: 3px solid #ff4d85; outline-offset: 4px; }
+html[data-yt-theme="dark"] .yt-header .yt-locale > summary { border-color: #796189; }
+html[data-yt-theme="dark"] .yt-header .yt-locale[open] > summary { color: #301550; }
+html[data-yt-theme="dark"] .yt-header .yt-locale__code { border-color: #796189; }
+html[data-yt-theme="dark"] .yt-header .yt-locale__panel > p { border-color: #796189; }
+html[data-yt-theme="dark"] .yt-header .yt-locale .header-selectors-wrapper select { background-color: #362344; border-color: #796189; color: #efebf4; }
+@media (max-width: 1100px) and (min-width: 1001px) {
+    .yt-header .yt-mainbar__inner { gap: 12px; }
+    .yt-header .yt-flight-nav > a, .yt-header .yt-flight-nav summary { padding-inline: 8px; }
+}
+@media (max-width: 600px) {
+    .yt-header .yt-locale > summary { padding-inline: 7px; gap: 4px; font-size: 11px; border: 0; }
+    .yt-header .yt-locale { margin-inline: 0; }
+    .yt-header .yt-locale__code { display: none; }
+    .yt-header .yt-appearance { width: 36px; height: 36px; min-width: 36px; }
+    .yt-header .yt-locale .yt-locale__panel { position: fixed; top: 130px; inset-inline: 16px; width: auto; max-width: 350px; margin-inline: auto; }
+    .yt-header .yt-actions { gap: 0; }
+}
+/* phones: four links in one row */
+@media (max-width: 420px) {
+    .yt-header .yt-flight-nav { justify-content: space-between; font-size: clamp(12px, 3.4vw, 13px); }
+    .yt-header .yt-flight-nav > a, .yt-header .yt-flight-nav summary { padding-inline: clamp(2px, 1vw, 5px); }
+}

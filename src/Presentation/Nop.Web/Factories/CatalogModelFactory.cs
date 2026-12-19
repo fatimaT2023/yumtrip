@@ -597,8 +597,8 @@ public partial class CatalogModelFactory : ICatalogModelFactory
                 };
             }).ToListAsync();
 
-        //featured products
-        if (!_catalogSettings.IgnoreFeaturedProducts)
+        // A country selection uses one paged list, including matching featured products.
+        if (!_catalogSettings.IgnoreFeaturedProducts && string.IsNullOrWhiteSpace(command.Country))
         {
             var currentStore = await _storeContext.GetCurrentStoreAsync();
             var featuredProducts = await _productService.GetCategoryFeaturedProductsAsync(category.Id, currentStore.Id);
@@ -795,13 +795,14 @@ public partial class CatalogModelFactory : ICatalogModelFactory
         var filteredSpecs = command.Specs is null ? null : filterableOptions.Where(fo => command.Specs.Contains(fo.Id)).ToList();
 
         //products
-        var products = await _productService.SearchProductsAsync(
+        var products = await _productService.SearchProductsByCountryAsync(
+            command.Country,
             command.PageNumber - 1,
             command.PageSize,
             categoryIds: categoryIds,
             storeId: currentStore.Id,
             visibleIndividuallyOnly: true,
-            excludeFeaturedProducts: !_catalogSettings.IgnoreFeaturedProducts && !_catalogSettings.IncludeFeaturedProductsInNormalLists,
+            excludeFeaturedProducts: string.IsNullOrWhiteSpace(command.Country) && !_catalogSettings.IgnoreFeaturedProducts && !_catalogSettings.IncludeFeaturedProductsInNormalLists,
             priceMin: selectedPriceRange?.From,
             priceMax: selectedPriceRange?.To,
             manufacturerIds: command.Ms,

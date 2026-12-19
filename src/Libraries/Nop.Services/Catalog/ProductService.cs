@@ -844,6 +844,35 @@ public partial class ProductService : IProductService
         bool showHidden = false,
         bool? overridePublished = null)
     {
+        return await SearchProductsByCountryAsync(null, pageIndex, pageSize, categoryIds, manufacturerIds, storeId, vendorId, warehouseId, productType, visibleIndividuallyOnly, excludeFeaturedProducts, priceMin, priceMax, productTagId, keywords, searchDescriptions, searchManufacturerPartNumber, searchSku, searchProductTags, languageId, filteredSpecOptions, orderBy, showHidden, overridePublished);
+    }
+
+    public virtual async Task<IPagedList<Product>> SearchProductsByCountryAsync(
+        string countryCode,
+        int pageIndex = 0,
+        int pageSize = int.MaxValue,
+        IList<int> categoryIds = null,
+        IList<int> manufacturerIds = null,
+        int storeId = 0,
+        int vendorId = 0,
+        int warehouseId = 0,
+        ProductType? productType = null,
+        bool visibleIndividuallyOnly = false,
+        bool excludeFeaturedProducts = false,
+        decimal? priceMin = null,
+        decimal? priceMax = null,
+        int productTagId = 0,
+        string keywords = null,
+        bool searchDescriptions = false,
+        bool searchManufacturerPartNumber = true,
+        bool searchSku = true,
+        bool searchProductTags = false,
+        int languageId = 0,
+        IList<SpecificationAttributeOption> filteredSpecOptions = null,
+        ProductSortingEnum orderBy = ProductSortingEnum.Position,
+        bool showHidden = false,
+        bool? overridePublished = null)
+    {
         //some databases don't support int.MaxValue
         if (pageSize == int.MaxValue)
             pageSize = int.MaxValue - 1;
@@ -852,6 +881,20 @@ public partial class ProductService : IProductService
         List<int> providerResults = null;
 
         var productsQuery = _productRepository.Table;
+        if (!string.IsNullOrWhiteSpace(countryCode))
+        {
+            var countryTag = "country:" + countryCode.Trim().ToLowerInvariant();
+            var taggedProducts = from mapping in _productTagMappingRepository.Table
+                                 join tag in _productTagRepository.Table on mapping.ProductTagId equals tag.Id
+                                 where tag.Name.StartsWith("country:")
+                                 select new { mapping.ProductId, tag.Name };
+            var describedProducts = _productRepository.Table.Where(ProductCountryFilter.Predicate(countryCode)).Select(p => p.Id);
+            // Explicit country tags take precedence over description references.
+            productsQuery = ProductCountryFilter.IsSupported(countryCode)
+                ? productsQuery.Where(p => taggedProducts.Any(t => t.ProductId == p.Id && t.Name == countryTag) ||
+                    (!taggedProducts.Any(t => t.ProductId == p.Id) && describedProducts.Contains(p.Id)))
+                : productsQuery.Where(p => false);
+        }
 
         if (!showHidden)
             productsQuery = productsQuery.Where(p => p.Published);

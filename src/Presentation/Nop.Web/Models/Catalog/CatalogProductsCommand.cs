@@ -13,6 +13,7 @@ public partial record CatalogProductsCommand : BasePageableModel
     /// Gets or sets the price ('min-max' format)
     /// </summary>
     public string Price { get; set; }
+    public string Country { get; set; }
 
     /// <summary>
     /// Gets or sets the specification attribute option ids

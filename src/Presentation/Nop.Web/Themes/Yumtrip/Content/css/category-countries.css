@@ -1,0 +1,12 @@
+/* Country filters use the explicit country references in the catalog. */
+.category-page .yt-country-list { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: -8px 0 28px; list-style: none; text-align: start; }
+.category-page .yt-country-list li { margin: 0; padding: 0; }
+.category-page .yt-country-list a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 13px; border: 1px solid var(--sh-line, #e9ddef); border-radius: 12px; background: var(--sh-panel, #fff); color: var(--sh-ink, #301550); font-size: 14px; line-height: 1.5; text-decoration: none; }
+.category-page .yt-country-list a[aria-current="true"] { background: #ffc847; color: #301550; border-color: #301550; font-weight: 700; box-shadow: 0 3px 0 #301550; }
+.category-page .yt-country-list a:hover { border-color: #ff4d85; }
+.category-page .yt-country-list a:focus-visible { outline: 3px solid #ff4d85; outline-offset: 4px; }
+.category-page .yt-country-list img { flex: none; display: block; width: 28px; height: 20px; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px #30155018; }
+@media (max-width: 600px) {
+    .category-page .yt-country-list { gap: 8px; margin-top: 0; margin-bottom: 24px; }
+    .category-page .yt-country-list a { padding: 8px 10px; font-size: 13px; }
+}

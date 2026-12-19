@@ -1,0 +1,29 @@
+@model string
+@*The picture side of the log in and register pages. Model: "login" or "register". Styles: shop.css section 26*@
+@inject Nop.Core.Domain.Customers.RewardPointsSettings authPoints
+@{
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var login = Model == "login";
+}
+<aside class="yt-auth__side yt-auth__side--@Model">
+    <div class="yt-auth__say">
+        <p class="yt-auth__big">@(login ? L("Your snacks missed you", "السناكات اشتاقتلك") : L("Pack your first snack trip", "جهّز أول رحلة سناكات"))</p>
+        <ul>
+            <li><svg class="yt-i" aria-hidden="true"><use href="#i-truck" /></svg>@L("Follow your order step by step", "تابع طلبك خطوة بخطوة")</li>
+            <li><svg class="yt-i" aria-hidden="true"><use href="#i-package" /></svg>@L("Save your favourites and mixes", "احفظ مفضلتك وتشكيلاتك")</li>
+            @if (authPoints.Enabled && authPoints.PointsForPurchases_Points > 0)
+            {
+                <li><svg class="yt-i" aria-hidden="true"><use href="#i-sparkles" /></svg>@L("Earn points when you shop", "اكسب نقاط على مشترياتك")</li>
+            }
+        </ul>
+    </div>
+    @if (login)
+    {
+        <img src="~/Themes/Yumtrip/Content/images/hero/snack-suitcase-v2.webp" width="1254" height="1254" alt="" />
+    }
+    else
+    {
+        <img src="~/Themes/Yumtrip/Content/images/moods/sweet.webp" width="1040" height="1000" alt="" />
+    }
+</aside>

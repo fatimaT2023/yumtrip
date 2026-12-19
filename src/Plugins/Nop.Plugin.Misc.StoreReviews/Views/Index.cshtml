@@ -1,0 +1,199 @@
+@model ReviewsPageModel
+@using System.Globalization
+@functions {
+    const string StarPath = "m12 2.500 2.900 6.200 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z";
+    const string HeartPath = "M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z";
+
+    //five stars, filled from the reading side up to the value
+    static Microsoft.AspNetCore.Html.IHtmlContent Stars(decimal value, string label)
+        => new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<span class=\"yr-stars\" role=\"img\" aria-label=\"").Append(label)
+            .AppendHtml($"\"><i style=\"width:{(value * 20).ToString("0.#", CultureInfo.InvariantCulture)}%\"></i></span>");
+}
+@{
+    const string R = StoreReviewsDefaults.Resources + ".";
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T(R + "Title").Text);
+    NopHtml.AddMetaDescriptionParts(T(R + "Lead").Text);
+    NopHtml.AddCanonicalUrlParts(Url.RouteUrl(StoreReviewsDefaults.PageRoute, null, Context.Request.Scheme));
+    NopHtml.AppendPageCssClassParts("html-reviews-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string Count(int n) => ar
+        ? n switch { 1 => "رأي واحد", 2 => "رأيين", _ => n % 100 is >= 3 and <= 10 ? $"{n} آراء" : $"{n} رأي" }
+        : n == 1 ? "1 review" : $"{n} reviews";
+    string Link(object values) => Url.RouteUrl(StoreReviewsDefaults.PageRoute, values) + "#yr-list";
+    string OutOf(object n) => string.Format(T(R + "OutOf").Text, n);
+    var average = Model.Summary.Average.ToString("0.0", CultureInfo.InvariantCulture);
+    var here = Url.RouteUrl(StoreReviewsDefaults.PageRoute, Model.Query(page: Model.Page));
+    var isHelpfulFirst = Model.Sort == StoreReviewsDefaults.SortHelpful;
+    var hasAny = Model.Summary.Count > 0;
+}
+<link rel="stylesheet" href="~/Plugins/Misc.StoreReviews/Content/reviews.css" asp-append-version="true" />
+<div class="page yr-page">
+    <div class="page-title yr-head">
+        <h1>@T(R + "Title")</h1>
+        <p>@T(R + "Lead")</p>
+    </div>
+    <div class="page-body yr-body @(hasAny ? "" : "is-empty")">
+        <div class="yr-side">
+            @if (hasAny)
+            {
+                <section class="yr-sum" aria-label="@OutOf(average)">
+                    <div class="yr-sum__top">
+                        <strong>@average</strong>
+                        <div>@Stars(Model.Summary.Average, OutOf(average))<span>@Count(Model.Summary.Count)</span></div>
+                    </div>
+                    <nav class="yr-bars" aria-label="@T(R + "Filter")">
+                        @for (var n = 5; n >= 1; n--)
+                        {
+                            var count = Model.Summary.ByStars[n];
+                            <a href="@Link(Model.Query(stars: n))" aria-current="@(Model.Stars == n ? "true" : null)" aria-label="@OutOf(n), @Count(count)">
+                                <span class="yr-bars__n">@n<svg viewBox="0 0 24 24" aria-hidden="true"><path d="@StarPath" /></svg></span>
+                                <span class="yr-bars__bar"><i style="width:@((count * 100m / Model.Summary.Count).ToString("0.#", CultureInfo.InvariantCulture))%"></i></span>
+                                <span class="yr-bars__count">@count</span>
+                            </a>
+                        }
+                        @if (Model.Stars > 0)
+                        {
+                            <a class="yr-bars__all" href="@Link(Model.Query(stars: 0))">@T(R + "All")</a>
+                        }
+                    </nav>
+                </section>
+            }
+
+            <section class="yr-write" id="yr-write" aria-label="@T(R + "Write")">
+                @if (Model.IsGuest)
+                {
+                    <h2>@T(R + "Write")</h2>
+                    <p>@T(R + "Write.Login")</p>
+                    <div class="yr-write__go">
+                        <a class="button-1 yr-btn" href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = here })">@T(R + "Login")</a>
+                        <a class="yr-link" href="@Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl = Url.RouteUrl(StoreReviewsDefaults.PageRoute) })">@T(R + "Register")</a>
+                    </div>
+                }
+                else
+                {
+                    @if (Model.Mine is { } mine)
+                    {
+                        <h2>@T(R + "Yours")</h2>
+                        <p class="yr-state yr-state--@mine.Status.ToString().ToLowerInvariant()">@T(R + "State." + mine.Status)</p>
+                        @Stars(mine.Rating, OutOf(mine.Rating))
+                        <p class="yr-text" dir="auto">@mine.Body</p>
+                    }
+                    <details open="@(Model.HasErrors || Model.Mine == null && !hasAny)">
+                        <summary>@T(R + (Model.Mine == null ? "Write" : "Edit"))<svg class="yt-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg></summary>
+                        <form action="@Url.RouteUrl(StoreReviewsDefaults.SendRoute)#yr-write" method="post" novalidate id="yr-form">
+                            @Html.AntiForgeryToken()
+                            <fieldset class="yr-rate" aria-describedby="@(Model.RatingError != null ? "yr-rating-error" : null)">
+                                <legend>@T(R + "Rating")</legend>
+                                <div>
+                                    @for (var n = 1; n <= 5; n++)
+                                    {
+                                        <label><input type="radio" name="rating" value="@n" required checked="@(Model.Rating == n)" aria-label="@OutOf(n)" /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="@StarPath" /></svg></label>
+                                    }
+                                </div>
+                            </fieldset>
+                            @if (Model.RatingError != null)
+                            {
+                                <p class="yr-error" id="yr-rating-error" role="alert">@Model.RatingError</p>
+                            }
+                            <label class="yr-label" for="yr-text">@T(R + "Body")</label>
+                            <textarea id="yr-text" name="body" rows="5" dir="auto" required aria-invalid="@(Model.BodyError != null ? "true" : null)" aria-describedby="@(Model.BodyError != null ? "yr-body-error yr-hint" : "yr-hint")" maxlength="@StoreReviewsDefaults.MaxLength">@Model.Body</textarea>
+                            @if (Model.BodyError != null)
+                            {
+                                <p class="yr-error" id="yr-body-error" role="alert">@Model.BodyError</p>
+                            }
+                            <p class="yr-hint" id="yr-hint"><span>@string.Format(T(R + "Body.Hint").Text, StoreReviewsDefaults.MinLength, StoreReviewsDefaults.MaxLength)</span><bdi id="yr-count" aria-hidden="true"></bdi></p>
+                            <button type="submit" class="button-1 yr-btn">@T(R + "Send")</button>
+                            <p class="yr-note">@T(R + (Model.Mine?.Status == ReviewStatus.Published ? "Edit.Note" : "Note"))</p>
+                        </form>
+                    </details>
+                }
+            </section>
+        </div>
+
+        <section class="yr-main" id="yr-list" aria-label="@T(R + "Title")" data-failed="@T(R + "Failed")">
+            @if (hasAny)
+            {
+                <div class="yr-bar">
+                    <h2>@(Model.Stars > 0 ? OutOf(Model.Stars) : T(R + "All").Text) <span>@Count(Model.Stars > 0 ? Model.Summary.ByStars[Model.Stars] : Model.Summary.Count)</span></h2>
+                    <nav class="yr-sort" aria-label="@T(R + "Sort")">
+                        <a href="@Link(Model.Query(sort: ""))" aria-current="@(isHelpfulFirst ? null : "true")">@T(R + "Newest")</a>
+                        <a href="@Link(Model.Query(sort: StoreReviewsDefaults.SortHelpful))" aria-current="@(isHelpfulFirst ? "true" : null)">@T(R + "MostHelpful")</a>
+                    </nav>
+                </div>
+            }
+            @if (Model.Reviews.Count == 0)
+            {
+                <div class="yr-none">
+                    <svg viewBox="0 0 120 96" aria-hidden="true"><path d="M22 8h76a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H58L36 90V72H22A14 14 0 0 1 8 58V22A14 14 0 0 1 22 8z" fill="#ffd3e0" /><path transform="translate(33 13) scale(2.250)" d="@StarPath" fill="#ffc847" /></svg>
+                    <h2>@T(R + (hasAny ? "NoneFiltered.Title" : "None.Title"))</h2>
+                    <p>@T(R + (hasAny ? "NoneFiltered" : "None"))</p>
+                    @if (hasAny)
+                    {
+                        <a class="yr-link" href="@Link(Model.Query(stars: 0))">@T(R + "All")</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <ul class="yr-list">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <li id="review-@review.Id">
+                            <article>
+                                <header>
+                                    <h3><bdi>@(string.IsNullOrEmpty(review.Name) ? T(R + "Nameless").Text : review.Name)</bdi></h3>
+                                    @if (review.IsVerified)
+                                    {
+                                        <span class="yr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500" /></svg>@T(R + "Verified")</span>
+                                    }
+                                    <time datetime="@review.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@review.Date.ToString("d MMMM yyyy")</time>
+                                </header>
+                                @Stars(review.Rating, OutOf(review.Rating))
+                                <p class="yr-text" dir="auto">@review.Body</p>
+                                <footer>
+                                    @if (review.IsMine)
+                                    {
+                                        <span class="yr-like is-mine">@T(R + "Yours")@if (review.Likes > 0)
+                                        {
+                                            <text> · @T(R + "Helpful") <span aria-hidden="true">♡</span> @review.Likes</text>
+                                        }</span>
+                                    }
+                                    else if (Model.IsGuest)
+                                    {
+                                        <a class="yr-like" href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = here })" title="@T(R + "Helpful.Login")" aria-label="@T(R + "Helpful.Login") (@review.Likes)">@T(R + "Helpful") <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@HeartPath" /></svg> <b>@review.Likes</b></a>
+                                    }
+                                    else
+                                    {
+                                        <form class="yr-like-form" action="@Url.RouteUrl(StoreReviewsDefaults.HelpfulRoute, new { id = review.Id })" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="stars" value="@Model.Stars" /><input type="hidden" name="sort" value="@Model.Sort" /><input type="hidden" name="page" value="@Model.Page" />
+                                            <button type="submit" class="yr-like" name="on" value="@(review.IsLiked ? "false" : "true")" aria-pressed="@(review.IsLiked ? "true" : "false")">@T(R + "Helpful") <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@HeartPath" /></svg> <b>@review.Likes</b></button>
+                                            <span class="yr-error" role="alert"></span>
+                                        </form>
+                                    }
+                                </footer>
+                            </article>
+                        </li>
+                    }
+                </ul>
+                @if (Model.Pages > 1)
+                {
+                    <nav class="yr-pages" aria-label="@T(R + "Pages")">
+                        @if (Model.Page > 1)
+                        {
+                            <a rel="prev" href="@Link(Model.Query(page: Model.Page - 1))">@T(R + "Previous")</a>
+                        }
+                        <span>@string.Format(T(R + "PageOf").Text, Model.Page, Model.Pages)</span>
+                        @if (Model.Page < Model.Pages)
+                        {
+                            <a rel="next" href="@Link(Model.Query(page: Model.Page + 1))">@T(R + "Next")</a>
+                        }
+                    </nav>
+                }
+            }
+        </section>
+    </div>
+</div>
+<script src="~/Plugins/Misc.StoreReviews/Content/reviews.js" asp-append-version="true" asp-location="Footer"></script>

@@ -1,27 +1,119 @@
-﻿@model RegisterModel
-
+@model RegisterModel
+@*Create an account: picture side + one form. Same fields, names and routes as nopCommerce's own page; fields turned on later in the admin still show. Styles: shop.css section 26, script: auth.js*@
+@inject Nop.Core.Domain.Customers.CustomerSettings customerSettings
+@inject Nop.Services.Configuration.ISettingService settingService
 @{
     Layout = "_ColumnsOne";
-
-    //title
     NopHtml.AddTitleParts(T("PageTitle.Register").Text);
-    //page class
     NopHtml.AppendPageCssClassParts("html-registration-page");
-}
 
-<div class="page registration-page">
-    <div class="page-title">
-        <h1>@T("Account.Register")</h1>
-    </div>
-    <div class="page-body">
-        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterTop, additionalData = Model })
-        <form asp-route="@NopRouteNames.Standard.REGISTER" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="off">
-            <div asp-validation-summary="ModelOnly" class="message-error"></div>
-            <section class="fieldset">
-                <h2 class="title">
-                    @T("Account.YourPersonalDetails")
-                </h2>
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var returnUrl = Context.Request.Query["returnUrl"].ToString();
+    var loginUrl = Url.RouteUrl(NopRouteNames.General.LOGIN, string.IsNullOrEmpty(returnUrl) ? null : new { returnUrl });
+
+    // came through a friend's personal link (Misc.InviteFriends keeps it in this cookie until the account is made)
+    var invited = !string.IsNullOrEmpty(Context.Request.Cookies[".Yumtrip.Invite"]) && await settingService.GetSettingByKeyAsync("invitefriendssettings.enabled", false);
+
+    // what is not needed to open an account waits behind one line, unless the store made it required
+    var hasMore = Model.GenderEnabled || Model.DateOfBirthEnabled || Model.CompanyEnabled || Model.DisplayVatNumber;
+    var needMore = Model.DateOfBirthEnabled && Model.DateOfBirthRequired || Model.CompanyEnabled && Model.CompanyRequired || Model.DisplayVatNumber && Model.VatNumberRequired;
+}
+<div class="page registration-page yt-auth-page">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterTop, additionalData = Model })
+    <div class="yt-auth">
+        <partial name="_AuthPanel" model="@("register")" />
+        <div class="yt-auth__main">
+            <nav class="yt-auth__tabs" aria-label="@L("Account", "الحساب")">
+                <a href="@loginUrl">@L("Log in", "تسجيل الدخول")</a>
+                <a href="@(Context.Request.Path + Context.Request.QueryString)" aria-current="page">@L("Create account", "حساب جديد")</a>
+            </nav>
+            <h1>@L("Create your account", "اعمل حسابك")</h1>
+            @if (invited)
+            {
+                <p class="yt-auth__invite"><svg class="yt-i" aria-hidden="true"><use href="#i-gift" /></svg><span>@L("A friend invited you. Create your account here so the invite counts.", "صاحبك دعاك. اعمل حسابك من هون عشان تنحسب الدعوة.")</span></p>
+            }
+            <form asp-route="@NopRouteNames.Standard.REGISTER" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" data-yt-auth>
+            <div asp-validation-summary="ModelOnly" class="message-error yt-auth__error" role="alert"></div>
                 <div class="form-fields">
+                    @if (Model.FirstNameEnabled)
+                    {
+                        <div class="inputs">
+                            <label asp-for="FirstName"></label>
+                            <input asp-for="FirstName" autocomplete="given-name" />
+                            @if (Model.FirstNameRequired)
+                            {
+                                <nop-required />
+                            }
+                            <span asp-validation-for="FirstName"></span>
+                        </div>
+                    }
+                    @if (Model.LastNameEnabled)
+                    {
+                        <div class="inputs">
+                            <label asp-for="LastName"></label>
+                            <input asp-for="LastName" autocomplete="family-name" />
+                            @if (Model.LastNameRequired)
+                            {
+                                <nop-required />
+                            }
+                            <span asp-validation-for="LastName"></span>
+                        </div>
+                    }
+                    <div class="inputs">
+                        <label asp-for="Email"></label>
+                        <input asp-for="Email" autocomplete="email" dir="ltr" placeholder="name@example.com" />
+                        <nop-required />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    @if (Model.EnteringEmailTwice)
+                    {
+                    <div class="inputs">
+                        <label asp-for="ConfirmEmail"></label>
+                        <input asp-for="ConfirmEmail" autocomplete="email" dir="ltr" />
+                        <nop-required />
+                        <span asp-validation-for="ConfirmEmail"></span>
+                    </div>
+                    }
+                    @if (Model.UsernamesEnabled)
+                    {
+                        <div class="inputs">
+                            <label asp-for="Username"></label>
+                            <input asp-for="Username" />
+                            <nop-required />
+                            <span asp-validation-for="Username"></span>
+                            @if (Model.CheckUsernameAvailabilityEnabled)
+                            {
+                                @await Html.PartialAsync("_CheckUsernameAvailability")
+                            }
+                        </div>
+
+                    }
+                    <div class="inputs">
+                        <label asp-for="Password"></label>
+                        <nop-required />
+                        <div class="yt-auth__pass">
+                            <input asp-for="Password" autocomplete="new-password" dir="ltr" />
+                            <button type="button" data-yt-eye aria-pressed="false" aria-label="@L("Show password", "إظهار كلمة المرور")" hidden></button>
+                        </div>
+                        <span asp-validation-for="Password"></span>
+                        <small class="yt-auth__hint">@L($"At least {customerSettings.PasswordMinLength} characters", $"{customerSettings.PasswordMinLength} أحرف أو أكثر")</small>
+                    </div>
+                    <div class="inputs">
+                        <label asp-for="ConfirmPassword"></label>
+                        <nop-required />
+                        <div class="yt-auth__pass">
+                            <input asp-for="ConfirmPassword" autocomplete="new-password" dir="ltr" />
+                            <button type="button" data-yt-eye aria-pressed="false" aria-label="@L("Show password", "إظهار كلمة المرور")" hidden></button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword"></span>
+                    </div>
+                </div>
+            @if (hasMore)
+            {
+                <details class="yt-auth__more" open="@needMore">
+                    <summary>@(needMore ? L("More details", "تفاصيل أكثر") : L("More details (optional)", "تفاصيل أكثر (اختياري)"))</summary>
+                    <div class="form-fields">
                     @if (Model.GenderEnabled)
                     {
                         <div class="inputs">
@@ -45,30 +137,6 @@
                             </div>
                         </div>
                     }
-                    @if (Model.FirstNameEnabled)
-                    {
-                        <div class="inputs">
-                            <label asp-for="FirstName" asp-postfix=":"></label>
-                            <input asp-for="FirstName" />
-                            @if (Model.FirstNameRequired)
-                            {
-                                <nop-required />
-                            }
-                            <span asp-validation-for="FirstName"></span>
-                        </div>
-                    }
-                    @if (Model.LastNameEnabled)
-                    {
-                        <div class="inputs">
-                            <label asp-for="LastName" asp-postfix=":"></label>
-                            <input asp-for="LastName" />
-                            @if (Model.LastNameRequired)
-                            {
-                                <nop-required />
-                            }
-                            <span asp-validation-for="LastName"></span>
-                        </div>
-                    }
                     @if (Model.DateOfBirthEnabled)
                     {
                         <div class="inputs date-of-birth">
@@ -89,48 +157,10 @@
                             <span asp-validation-for="DateOfBirthYear"></span>
                         </div>
                     }
-                    <div class="inputs">
-                        <label asp-for="Email" asp-postfix=":"></label>
-                        <input asp-for="Email" />
-                        <nop-required />
-                        <span asp-validation-for="Email"></span>
-                    </div>
-                    @if (Model.EnteringEmailTwice)
-                    {
-                        <div class="inputs">
-                            <label asp-for="ConfirmEmail" asp-postfix=":"></label>
-                            <input asp-for="ConfirmEmail" />
-                            <nop-required />
-                            <span asp-validation-for="ConfirmEmail"></span>
-                        </div>
-                    }
-                    @if (Model.UsernamesEnabled)
-                    {
-                        <div class="inputs">
-                            <label asp-for="Username" asp-postfix=":"></label>
-                            <input asp-for="Username" />
-                            <nop-required />
-                            <span asp-validation-for="Username"></span>
-                            @if (Model.CheckUsernameAvailabilityEnabled)
-                            {
-                                @await Html.PartialAsync("_CheckUsernameAvailability")
-                            }
-                        </div>
-
-                    }
-                </div>
-            </section>
-            @if (Model.CompanyEnabled || Model.DisplayVatNumber)
-            {
-                <section class="fieldset">
-                    <h2 class="title">
-                        @T("Account.CompanyDetails")
-                    </h2>
-                    <div class="form-fields">
                         @if (Model.CompanyEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="Company" asp-postfix=":"></label>
+                                <label asp-for="Company"></label>
                                 <input asp-for="Company" />
                                 @if (Model.CompanyRequired)
                                 {
@@ -142,7 +172,7 @@
                         @if (Model.DisplayVatNumber)
                         {
                             <div class="inputs">
-                                <label asp-for="VatNumber" asp-postfix=":"></label>
+                                <label asp-for="VatNumber"></label>
                                 <input asp-for="VatNumber" />
                                 @if (Model.VatNumberRequired)
                                 {
@@ -153,7 +183,7 @@
                             </div>
                         }
                     </div>
-                </section>
+                </details>
             }
             @if (Model.StreetAddressEnabled ||
                 Model.StreetAddress2Enabled ||
@@ -170,7 +200,7 @@
                         @if (Model.StreetAddressEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="StreetAddress" asp-postfix=":"></label>
+                                <label asp-for="StreetAddress"></label>
                                 <input asp-for="StreetAddress" />
                                 @if (Model.StreetAddressRequired)
                                 {
@@ -182,7 +212,7 @@
                         @if (Model.StreetAddress2Enabled)
                         {
                             <div class="inputs">
-                                <label asp-for="StreetAddress2" asp-postfix=":"></label>
+                                <label asp-for="StreetAddress2"></label>
                                 <input asp-for="StreetAddress2" />
                                 @if (Model.StreetAddress2Required)
                                 {
@@ -194,7 +224,7 @@
                         @if (Model.ZipPostalCodeEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="ZipPostalCode" asp-postfix=":"></label>
+                                <label asp-for="ZipPostalCode"></label>
                                 <input asp-for="ZipPostalCode" />
                                 @if (Model.ZipPostalCodeRequired)
                                 {
@@ -206,7 +236,7 @@
                         @if (Model.CountyEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="County" asp-postfix=":"></label>
+                                <label asp-for="County"></label>
                                 <input asp-for="County" />
                                 @if (Model.CountyRequired)
                                 {
@@ -218,7 +248,7 @@
                         @if (Model.CityEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="City" asp-postfix=":"></label>
+                                <label asp-for="City"></label>
                                 <input asp-for="City" />
                                 @if (Model.CityRequired)
                                 {
@@ -230,7 +260,7 @@
                         @if (Model.CountryEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="CountryId" asp-postfix=":"></label>
+                                <label asp-for="CountryId"></label>
                                 <select asp-for="CountryId" asp-items="Model.AvailableCountries"
                                         data-trigger="country-select"
                                         data-url="@(Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID))"
@@ -246,7 +276,7 @@
                         @if (Model.CountryEnabled && Model.StateProvinceEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="StateProvinceId" asp-postfix=":"></label>
+                                <label asp-for="StateProvinceId"></label>
                                 <select asp-for="StateProvinceId" asp-items="Model.AvailableStates"></select>
                                 @if (Model.StateProvinceRequired)
                                 {
@@ -269,7 +299,7 @@
                         @if (Model.PhoneEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="Phone" asp-postfix=":"></label>
+                                <label asp-for="Phone"></label>
                                 <input asp-for="Phone" placeholder="@T("PhoneVerification.Placeholder")" />
                                 @if (Model.PhoneRequired)
                                 {
@@ -286,7 +316,7 @@
                         @if (Model.FaxEnabled)
                         {
                             <div class="inputs">
-                                <label asp-for="Fax" asp-postfix=":"></label>
+                                <label asp-for="Fax"></label>
                                 <input asp-for="Fax" />
                                 @if (Model.FaxRequired)
                                 {
@@ -295,6 +325,32 @@
                                 <span asp-validation-for="Fax"></span>
                             </div>
                         }
+                    </div>
+                </section>
+            }
+            @if (Model.CustomerAttributes.Count > 0)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.Options")
+                    </h2>
+                    <div class="form-fields">
+                        @await Html.PartialAsync("_CustomerAttributes", Model.CustomerAttributes)
+                    </div>
+                </section>
+            }
+            @if (Model.AllowCustomersToSetTimeZone)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.Preferences")
+                    </h2>
+                    <div class="form-fields">
+                        <div class="inputs">
+                            <label asp-for="TimeZoneId"></label>
+                            <select asp-for="TimeZoneId" asp-items="Model.AvailableTimeZones"></select>
+                            <span asp-validation-for="TimeZoneId"></span>
+                        </div>
                     </div>
                 </section>
             }
@@ -322,60 +378,14 @@
                     </div>
                 </section>
             }
-            @if (Model.CustomerAttributes.Count > 0)
-            {
-                <section class="fieldset">
-                    <h2 class="title">
-                        @T("Account.Options")
-                    </h2>
-                    <div class="form-fields">
-                        @await Html.PartialAsync("_CustomerAttributes", Model.CustomerAttributes)
-                    </div>
-                </section>
-            }
-            @if (Model.AllowCustomersToSetTimeZone)
-            {
-                <section class="fieldset">
-                    <h2 class="title">
-                        @T("Account.Preferences")
-                    </h2>
-                    <div class="form-fields">
-                        <div class="inputs">
-                            <label asp-for="TimeZoneId" asp-postfix=":"></label>
-                            <select asp-for="TimeZoneId" asp-items="Model.AvailableTimeZones"></select>
-                            <span asp-validation-for="TimeZoneId"></span>
-                        </div>
-                    </div>
-                </section>
-            }
-            <section class="fieldset">
-                <h2 class="title">
-                    @T("Account.YourPassword")
-                </h2>
-                <div class="form-fields">
-                    <div class="inputs">
-                        <label asp-for="Password" asp-postfix=":"></label>
-                        <input asp-for="Password" />
-                        <nop-required />
-                        <span asp-validation-for="Password"></span>
-                    </div>
-                    <div class="inputs">
-                        <label asp-for="ConfirmPassword" asp-postfix=":"></label>
-                        <input asp-for="ConfirmPassword" />
-                        <nop-required />
-                        <span asp-validation-for="ConfirmPassword"></span>
-                    </div>
-                    @if (Model.DisplayCaptcha)
-                    {
-                        <nop-captcha />
-                    }
-                    @if (Model.HoneypotEnabled)
-                    {
-                        @Html.Raw(Html.GenerateHoneypotInput())
-                    }
-                </div>
-            </section>
-
+                @if (Model.DisplayCaptcha)
+                {
+                    <nop-captcha />
+                }
+                @if (Model.HoneypotEnabled)
+                {
+                    @Html.Raw(Html.GenerateHoneypotInput())
+                }
             @if (Model.AcceptPrivacyPolicyEnabled || Model.GdprConsents.Count > 0)
             {
                 <section class="fieldset">
@@ -454,14 +464,14 @@
                     </div>
                 </section>
             }
-
-            <section class="buttons">
-                <button type="submit" name="register-button" id="register-button" class="button-1 register-next-step-button">@T("Account.Register.Button")</button>
-            </section>
-        </form>
-        <div class="external-authentication">
-            @await Component.InvokeAsync(typeof(ExternalMethodsViewComponent), "ExternalAuthentication")
+                <button type="submit" name="register-button" id="register-button" class="button-1 register-next-step-button">@L("Create account", "اعمل الحساب")</button>
+            </form>
+            <div class="external-authentication">
+                @await Component.InvokeAsync(typeof(ExternalMethodsViewComponent), "ExternalAuthentication")
+            </div>
+            <p class="yt-auth__swap">@L("Already have an account?", "عندك حساب؟") <a href="@loginUrl">@L("Log in", "سجّل دخولك")</a></p>
         </div>
-        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterBottom, additionalData = Model })
     </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterBottom, additionalData = Model })
 </div>
+<script src="~/Themes/Yumtrip/Content/js/auth.js" asp-append-version="true" asp-location="Footer"></script>

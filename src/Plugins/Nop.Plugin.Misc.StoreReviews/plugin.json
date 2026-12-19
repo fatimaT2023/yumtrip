@@ -1,0 +1,11 @@
+{
+  "Group": "Misc",
+  "FriendlyName": "Yumtrip Store Reviews",
+  "SystemName": "Misc.StoreReviews",
+  "Version": "1.0.0",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Yumtrip",
+  "DisplayOrder": 5,
+  "FileName": "Nop.Plugin.Misc.StoreReviews.dll",
+  "Description": "A reviews page at /reviews: registered customers rate the store, the admin approves before anything is published, and customers can mark reviews as helpful."
+}

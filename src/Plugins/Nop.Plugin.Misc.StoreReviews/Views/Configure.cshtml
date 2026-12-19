@@ -1,0 +1,76 @@
+@model ModerationModel
+@{
+    Layout = "_ConfigurePlugin";
+    const string R = StoreReviewsDefaults.Resources + ".";
+}
+<section class="content"><div class="container-fluid"><div class="cards-group">
+    <div class="card card-default">
+        <div class="card-header">@T(R + "Admin.Menu")</div>
+        <div class="card-body">
+            <p>@T(R + "Admin.Intro")</p>
+            <ul class="nav nav-pills mb-3">
+                @foreach (var (status, count) in Model.Counts)
+                {
+                    <li class="nav-item"><a class="nav-link @(status == Model.Status ? "active" : "")" aria-current="@(status == Model.Status ? "page" : null)" href="@Url.RouteUrl(StoreReviewsDefaults.ConfigureRoute, new { status })">@T(R + "Admin." + status) (@count)</a></li>
+                }
+            </ul>
+            @if (Model.Reviews.Count == 0)
+            {
+                <p class="mb-0">@T(R + "Admin.None")</p>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table table-striped">
+                    <thead><tr><th>@T(R + "Admin.Customer")</th><th>@T(R + "Admin.Review")</th><th>@T(R + "Admin.Date")</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <tr>
+                                <td>
+                                    <strong><bdi>@(string.IsNullOrEmpty(review.Name) ? T(R + "Nameless").Text : review.Name)</bdi></strong><br />
+                                    <a href="@Url.Content($"~/Admin/Customer/Edit/{review.CustomerId}")">@(review.Email ?? review.CustomerId.ToString())</a>
+                                    @if (review.IsVerified)
+                                    {
+                                        <br /><span class="badge badge-success">@T(R + "Verified")</span>
+                                    }
+                                </td>
+                                <td style="min-width: 260px"><strong>@string.Format(T(R + "OutOf").Text, review.Rating)</strong><div dir="auto" style="white-space: pre-line; overflow-wrap: anywhere">@review.Body</div></td>
+                                <td>@review.Date</td>
+                                <td>
+                                    <form action="@Url.RouteUrl(StoreReviewsDefaults.ModerateRoute)" method="post" style="display: flex; flex-wrap: wrap; gap: 8px">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <input type="hidden" name="version" value="@review.Version" />
+                                        <input type="hidden" name="from" value="@Model.Status" />
+                                        @if (Model.Status != ReviewStatus.Published)
+                                        {
+                                            <button type="submit" name="approve" value="true" class="btn btn-success">@T(R + "Admin.Approve")</button>
+                                        }
+                                        @if (Model.Status != ReviewStatus.Rejected)
+                                        {
+                                            <button type="submit" name="approve" value="false" class="btn btn-default">@T(R + (Model.Status == ReviewStatus.Published ? "Admin.Hide" : "Admin.Reject"))</button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table></div>
+                @if (Model.Pages > 1)
+                {
+                    <nav aria-label="@T(R + "Pages")" style="display: flex; align-items: center; gap: 14px">
+                        @if (Model.Page > 1)
+                        {
+                            <a class="btn btn-default" href="@Url.RouteUrl(StoreReviewsDefaults.ConfigureRoute, new { status = Model.Status, page = Model.Page - 1 })">@T(R + "Previous")</a>
+                        }
+                        <span>@string.Format(T(R + "PageOf").Text, Model.Page, Model.Pages)</span>
+                        @if (Model.Page < Model.Pages)
+                        {
+                            <a class="btn btn-default" href="@Url.RouteUrl(StoreReviewsDefaults.ConfigureRoute, new { status = Model.Status, page = Model.Page + 1 })">@T(R + "Next")</a>
+                        }
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div></div></section>

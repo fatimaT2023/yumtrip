@@ -1,0 +1,104 @@
+@model LoginModel
+@*Log in: picture side + one form. Same fields, names and routes as nopCommerce's own page. Styles: shop.css section 26, script: auth.js*@
+@using Nop.Core.Domain.Customers
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts(T("PageTitle.Login").Text);
+    NopHtml.AppendPageCssClassParts("html-login-page");
+
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string L(string en, string arabic) => ar ? arabic : en;
+    var returnUrl = Context.Request.Query["returnUrl"].ToString();
+    var registerUrl = Url.RouteUrl(NopRouteNames.Standard.REGISTER, string.IsNullOrEmpty(returnUrl) ? null : new { returnUrl });
+    var canRegister = Model.RegistrationType != UserRegistrationType.Disabled;
+    var byPhone = Model.LoginByPhone;
+}
+<div class="page login-page yt-auth-page">
+    @await Html.PartialAsync("_ExternalAuthentication.Errors")
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LoginTop, additionalData = Model })
+    <div class="yt-auth">
+        <partial name="_AuthPanel" model="@("login")" />
+        <div class="yt-auth__main">
+            @if (canRegister)
+            {
+                <nav class="yt-auth__tabs" aria-label="@L("Account", "الحساب")">
+                    <a href="@(Context.Request.Path + Context.Request.QueryString)" aria-current="page">@L("Log in", "تسجيل الدخول")</a>
+                    <a href="@registerUrl">@L("Create account", "حساب جديد")</a>
+                </nav>
+            }
+            <h1>@L("Welcome back", "أهلًا برجعتك")</h1>
+            <form asp-route="@NopRouteNames.General.LOGIN" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" data-yt-auth>
+                <div asp-validation-summary="ModelOnly" class="message-error yt-auth__error" role="alert"></div>
+                <div class="form-fields">
+                    <div class="inputs" data-mode="email">
+                        @if (Model.UsernamesEnabled)
+                        {
+                            <label asp-for="Username"></label>
+                            <input asp-for="Username" class="username" autocomplete="username" autofocus="autofocus" />
+                            <span asp-validation-for="Username"></span>
+                        }
+                        else
+                        {
+                            <label asp-for="Email"></label>
+                            <input asp-for="Email" class="email" autocomplete="username" dir="ltr" placeholder="name@example.com" autofocus="autofocus" />
+                            <span asp-validation-for="Email"></span>
+                        }
+                    </div>
+                    @if (byPhone)
+                    {
+                        <div class="inputs" data-mode="phone" hidden>
+                            <label asp-for="Phone"></label>
+                            <input asp-for="Phone" class="phone" autocomplete="tel" dir="ltr" placeholder="@T("PhoneVerification.Placeholder")" />
+                            <span asp-validation-for="Phone"></span>
+                        </div>
+                    }
+                    <div class="inputs" data-mode="email">
+                        <label asp-for="Password"></label>
+                        <div class="yt-auth__pass">
+                            <input asp-for="Password" class="password" autocomplete="current-password" dir="ltr" />
+                            <button type="button" data-yt-eye aria-pressed="false" aria-label="@L("Show password", "إظهار كلمة المرور")" hidden></button>
+                        </div>
+                        <span asp-validation-for="Password"></span>
+                    </div>
+                    <div class="yt-auth__row" data-mode="email">
+                        <label class="yt-auth__tick" for="RememberMe"><input asp-for="RememberMe" /> <span>@L("Remember me", "تذكرني")</span></label>
+                        <a asp-route="@NopRouteNames.Standard.PASSWORD_RECOVERY">@L("Forgot your password?", "نسيت كلمة المرور؟")</a>
+                    </div>
+                    @if (Model.DisplayCaptcha)
+                    {
+                        <nop-captcha />
+                    }
+                </div>
+                <button type="submit" class="button-1 login-button">@L("Log in", "تسجيل الدخول")</button>
+                @if (byPhone)
+                {
+                    <div class="yt-auth__modes" data-mode-root>
+                        <button type="button" data-set-mode="email" hidden>@T("Account.Login.EmailMode")</button>
+                        <button type="button" data-set-mode="phone">@T("Account.Login.PhoneMode")</button>
+                        <input asp-for="LoginByPhone" id="LoginByPhone" hidden />
+                    </div>
+                }
+            </form>
+            <div class="external-authentication">
+                @await Component.InvokeAsync(typeof(ExternalMethodsViewComponent), "ExternalAuthentication")
+            </div>
+            @if (Model.CheckoutAsGuest)
+            {
+                <div class="yt-auth__guest">
+                    <p>@L("In a hurry? You can order without an account.", "مستعجل؟ بتقدر تطلب بدون حساب.")</p>
+                    <a class="yt-auth__second checkout-as-guest-button" href="@Url.RouteUrl(NopRouteNames.Standard.CHECKOUT)">@L("Check out as a guest", "كمّل الشراء كضيف")</a>
+                </div>
+            }
+            @if (canRegister)
+            {
+                <p class="yt-auth__swap">@L("New to Yumtrip?", "أول مرة عنا؟") <a href="@registerUrl">@L("Create an account", "اعمل حساب")</a></p>
+            }
+            else
+            {
+                <p class="yt-auth__swap">@L("New accounts are closed right now.", "إنشاء الحسابات موقوف حاليًا.")</p>
+            }
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LoginBottom, additionalData = Model })
+</div>
+<script src="~/Themes/Yumtrip/Content/js/auth.js" asp-append-version="true" asp-location="Footer"></script>

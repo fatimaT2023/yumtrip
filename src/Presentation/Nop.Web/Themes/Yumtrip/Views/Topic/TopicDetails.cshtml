@@ -1,0 +1,134 @@
+﻿@model TopicModel
+
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    var isPopup = ViewBag.IsPopup ?? false;
+    var isStory = !Model.IsPasswordProtected && !isPopup &&
+        (string.Equals(Model.SystemName, "AboutUs", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(Model.SeName, "about-us", StringComparison.OrdinalIgnoreCase));
+    if (isStory)
+    {
+        NopHtml.AddCssFileParts("~/Themes/Yumtrip/Content/css/story.css", excludeFromBundle: true);
+    }
+
+    if (!isPopup)
+    {
+        Layout = "_ColumnsOne";
+    }
+
+    if (!Model.IsPasswordProtected)
+    {
+        //title
+        NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Title);
+        //meta
+        NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+        NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    }
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var topicUrl = (await NopUrl.RouteGenericUrlAsync<Topic>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(topicUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-topic-page");
+}
+@if (Model.IsPasswordProtected)
+{
+    <script asp-location="Footer">
+        $(function() {
+            $('#button-password').on('click', function () {
+                var postData = {
+                    id: $("#topic-@Model.Id").val(),
+                    password: $('#password').val()
+                };
+                addAntiForgeryToken(postData);
+
+                $.ajax({
+                    cache: false,
+                    type: "POST",
+                    url: "@Url.RouteUrl(NopRouteNames.Ajax.TOPIC_AUTHENTICATE)",
+                    data: postData,
+                    dataType: "json",
+                    success: function (data, textStatus, jqXHR) {
+                        if (data.Authenticated) {
+                            $('#ph-topic #ph-title h1').html(data.Title);
+                            if ($('#ph-topic #ph-title h1').text().length == 0) {
+                                $('#ph-title').hide();
+                            }
+                            $('#ph-topic .page-body').html(data.Body);
+                            $('#ph-password').hide();
+                            $('#ph-topic').show();
+                            //we need to re-run the validation plugin after the content is loaded after successful authentication
+                            $.validator.unobtrusive.parse('#ph-topic');
+                        }
+                        else {
+                            $('#password-error').text(data.Error).fadeIn("slow");
+                            $('#ph-password #password').select().focus();
+                        }
+                    }
+                });
+                return false;
+            });
+        });
+
+        $(function() {
+            $('#ph-topic').hide();
+            $('#ph-password #password').select().focus();
+        });
+    </script>
+    <div class="topic-password" id="ph-password">
+        <form asp-route="@NopRouteNames.Ajax.TOPIC_AUTHENTICATE" method="post" autocomplete="off">
+            <input asp-for="Id" id="topic-@Model.Id" type="hidden" />
+            <label for="password" class="enter-password-title">
+                @T("Topic.EnterPassword")
+            </label>
+            <div class="enter-password-form">
+                <input name="password" id="password" type="password" />
+                <button type="submit" id="button-password" class="button-1 topic-password-button">@T("Topic.Button")</button>
+            </div>
+            <div class="password-error" id="password-error" style="display: none;"></div>
+        </form>
+    </div>
+}
+<div class="page topic-page @(isStory ? "yt-story" : "")" id="ph-topic">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <div class="page-title" id="ph-title">
+        <h1>@Model.Title</h1>
+    </div>
+    @if (isStory)
+    {
+        <div class="yt-story__art" aria-hidden="true">
+            <svg viewBox="0 0 480 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="48" y="36" width="384" height="268" rx="100" fill="#ffe19a" />
+                <path d="M32 232C96 314 406 290 447 124C463 58 355 42 322 70" stroke="#301550" stroke-width="2" stroke-dasharray="7 9" />
+                <circle cx="240" cy="165" r="106" fill="#ffd3e0" stroke="#301550" stroke-width="3" />
+                <ellipse cx="240" cy="165" rx="51" ry="106" stroke="#301550" stroke-width="3" />
+                <path d="M134 165H346M148 112H332M148 218H332M240 59V271" stroke="#301550" stroke-width="3" />
+                <g transform="translate(68 74) rotate(-12)">
+                    <rect width="88" height="112" rx="15" fill="#dcf7a3" stroke="#301550" stroke-width="3" />
+                    <path d="M0 21H88M0 91H88" stroke="#301550" stroke-width="3" />
+                    <path d="m44 37 6 16 17 1-13 11 4 17-14-9-15 9 4-17-13-11 18-1z" fill="#301550" />
+                </g>
+                <g transform="translate(333 199) rotate(12)">
+                    <rect width="83" height="101" rx="14" fill="#e2cfff" stroke="#301550" stroke-width="3" />
+                    <path d="M0 18H83M0 83H83" stroke="#301550" stroke-width="3" />
+                    <circle cx="41" cy="51" r="21" fill="#ffc847" stroke="#301550" stroke-width="3" />
+                    <path d="m31 51 7 7 13-14" stroke="#301550" stroke-width="3" />
+                </g>
+                <path d="m366 42 5 15 15 5-15 5-5 15-5-15-15-5 15-5zM104 253l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ff4d85" />
+            </svg>
+        </div>
+    }
+    <div class="page-body">
+        @Html.Raw(Model.Body)
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>

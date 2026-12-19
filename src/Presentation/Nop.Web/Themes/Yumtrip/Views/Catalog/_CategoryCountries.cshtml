@@ -1,0 +1,52 @@
+@model CategoryModel
+@inject Nop.Services.Catalog.ICategoryService categoryService
+@{
+    // Match the original category name so localized names and URLs work identically.
+    var category = await categoryService.GetCategoryByIdAsync(Model.Id);
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var selected = Context.Request.Query["country"].ToString().Trim().ToLowerInvariant();
+    string FilterUrl(string code)
+    {
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(Context.Request.QueryString.Value ?? "");
+        query.Remove("country");
+        query.Remove("pagenumber");
+        if (!string.IsNullOrEmpty(code)) query["country"] = code;
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(query).ToString();
+    }
+    var countries = (category?.Name?.Trim().ToLowerInvariant()) switch
+    {
+        "european snacks" => new[] { ("gb", "United Kingdom", "بريطانيا"), ("it", "Italy", "إيطاليا"), ("de", "Germany", "ألمانيا") },
+        "asian snacks" => new[] { ("jp", "Japan", "اليابان"), ("kr", "South Korea", "كوريا الجنوبية"), ("th", "Thailand", "تايلاند") },
+        "american snacks" => new[] { ("us", "United States", "الولايات المتحدة"), ("mx", "Mexico", "المكسيك"), ("ca", "Canada", "كندا") },
+        "mena snacks" => new[] { ("jo", "Jordan", "الأردن"), ("sa", "Saudi Arabia", "السعودية"), ("tr", "Turkey", "تركيا") },
+        _ => Array.Empty<(string, string, string)>()
+    };
+    if (countries.Length > 0)
+        NopHtml.AddCssFileParts("~/Themes/Yumtrip/Content/css/category-countries.css", excludeFromBundle: true);
+}
+@if (countries.Length > 0)
+{
+    <ul class="yt-country-list" aria-label="@(ar ? "تصفية السناكات حسب الدولة" : "Filter snacks by country")" data-country-filter="@selected">
+        <li><a href="@FilterUrl("")" data-country="" aria-current="@(string.IsNullOrEmpty(selected) ? "true" : null)">@(ar ? "عرض الكل" : "Show all")</a></li>
+        @foreach (var country in countries)
+        {
+            <li><a href="@FilterUrl(country.Item1)" data-country="@country.Item1" aria-current="@(selected == country.Item1 ? "true" : null)"><img src="@Url.Content($"~/Themes/Yumtrip/Content/images/flags/{country.Item1}.svg")" alt="" width="28" height="20" /><span>@(ar ? country.Item3 : country.Item2)</span></a></li>
+        }
+    </ul>
+    <script asp-location="Footer">
+        $(function () {
+            // Sorting/price AJAX updates the URL after these links have been rendered.
+            $('.yt-country-list a').on('click', function () {
+                var url = new URL(window.location.href);
+                url.searchParams.delete('pagenumber');
+                if (this.dataset.country) url.searchParams.set('country', this.dataset.country);
+                else url.searchParams.delete('country');
+                this.href = url.pathname + url.search;
+            });
+            $(CatalogProducts).on('before', function (event) {
+                var country = document.querySelector('[data-country-filter]').dataset.countryFilter;
+                if (country) event.payload.urlBuilder.addParameter('country', country);
+            });
+        });
+    </script>
+}
