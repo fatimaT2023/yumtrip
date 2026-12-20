@@ -1,80 +1,118 @@
-﻿﻿nopCommerce: free and open-source eCommerce solution
-===========
+# Yumtrip
 
-[nopCommerce](https://www.nopcommerce.com/?utm_source=github&utm_medium=content&utm_campaign=homepage) is the best open-source eCommerce platform. nopCommerce is free, and it is the most popular ASP.NET Core shopping cart.
+**Open the case. Taste the world.**
 
-![nopCommerce demo](https://www.nopcommerce.com/images/github/responsive_devices_codeplex.png#v1)
+Yumtrip is an online snack store designed for customers in Jordan. It brings together snacks from Asia, the Americas, Europe, and the Arab world, with an English and Arabic shopping experience.
 
-### Key features ###
+The project builds on nopCommerce 5.00.2 with a custom storefront theme and plugins for snack discovery, saved mixes, and customer referrals.
 
-* The product is being developed and supported by the professional team since 2008.
-* nopCommerce has been downloaded more than 3,000,000 times.
-* The active developer community has more than 250,000 members.
-* nopCommerce runs on .NET 10 with an MS SQL 2012 (or higher) backend database.
-* nopCommerce is cross-platform, and you can run it on Windows, Linux, or Mac.
-* nopCommerce supports Docker out of the box, so you can easily run nopCommerce on a Linux machine.
-* nopCommerce supports PostgreSQL and MySQL databases.
-* nopCommerce fully supports web farms. You can read more about it [here](https://docs.nopcommerce.com/en/developer/tutorials/web-farms.html?utm_source=github&utm_medium=referral&utm_campaign=documentation&utm_content=text).  
-* All methods in nopCommerce are async.
-* nopCommerce supports multi-factor authentication out of the box.
-* Start our [online course for developers](https://nopcommerce.com/training?utm_source=github&utm_medium=referral&utm_campaign=course&utm_content=text) and get the practical and technical skills you need to run and customize nopCommerce websites.
+![Yumtrip product selection in English and Arabic](project-docs/screenshots/home-products-own-pictures.jpg)
 
-![Logo](https://www.nopcommerce.com/images/github/logos.png#v2)
+## Project overview
 
-nopCommerce architecture follows well-known software patterns and the best security practices. The source code is fully customizable. Pluggable and clear architecture makes it easy to develop custom functionality and follow any business requirements.
+Yumtrip helps customers discover international snacks, choose products that match their taste, and organise their favourites for future orders. Its visual identity uses cream backgrounds, colourful product photography, rounded cards, and plum outlines.
 
-Using the latest Microsoft technologies, nopCommerce provides high performance, stability, and security. nopCommerce is also fully compatible with Azure and web farms.
+- **Regions:** Asia, the Americas, Europe, and the Arab world.
+- **Languages:** English and Arabic, including right-to-left layouts.
+- **Currencies:** Jordanian dinar (JOD) and US dollar (USD).
+- **Platform:** nopCommerce with a custom Yumtrip theme.
 
-Our clear and detailed [documentation](https://docs.nopcommerce.com/developer/index.html?utm_source=github&utm_medium=referral&utm_campaign=documentation&utm_content=text) and [online course](https://nopcommerce.com/training?utm_source=github&utm_medium=referral&utm_campaign=course&utm_content=text) for developers will help you start with nopCommerce easily.
+## Main features
 
+| Feature | Customer experience |
+| --- | --- |
+| Product catalogue | Browse snack categories, search for products, filter by price, and view product details. |
+| Snack Finder | Answer three questions about taste, region, and price per snack to find matching products. |
+| Snack Buddy | Ask the Asyntai chat assistant questions and get help choosing snacks. |
+| Movie Night | Explore a curated snack selection and add the bundle to the cart. |
+| Saved Mixes | Create named snack lists, edit selections, and return to them later. |
+| Reward points | Earn points from completed purchases and use available points toward future orders. |
+| Invite Friends | Share a personal referral link, including through WhatsApp, and earn points after a referred friend's first qualifying paid and completed order. |
+| Welcome discount | Offer eligible new customers a discount on their first order. |
+| Virtual gift cards | Enter a recipient's details and a gift message, then redeem the activated gift card code at checkout. |
+| Checkout | Review the cart, enter delivery details, and choose an available payment method. |
+| Store administration | Manage products, orders, promotions, customers, and shipping settings. |
 
-### The advantages of working with nopCommerce ###
+## Website screenshots
 
-nopCommerce offers powerful [out-of-the-box features](https://www.nopcommerce.com/features?utm_source=github&utm_medium=referral&utm_campaign=features&utm_content=text) for creating an online store of any size and type.
+### Shop by mood
 
-nopCommerce is integrated with all the popular third-party services. You can find thousands of integrations on nopCommerce [Marketplace](https://www.nopcommerce.com/marketplace?utm_source=github&utm_medium=referral&utm_campaign=marketplace&utm_content=text).
+Collections help customers browse sweet snacks, spicy products, and familiar regional favourites.
 
-The [Web API plugin](https://www.nopcommerce.com/web-api?utm_source=github&utm_medium=referral&utm_campaign=WebAPI&utm_content=text) by the nopCommerce team lets you build integrations with third-party services or mobile applications using REST. The Web API plugin is available with source code and covers all methods of nopCommerce: backend and frontend. You can read more about it [here](https://www.nopcommerce.com/web-api?utm_source=github&utm_medium=referral&utm_campaign=WebAPI&utm_content=text).
+![Yumtrip mood collections in English and Arabic](project-docs/screenshots/moods-desktop.jpg)
 
-Friendly members of the [nopCommerce community](https://www.nopcommerce.com/boards?utm_source=github&utm_medium=referral&utm_campaign=forum&utm_content=text) will always help with advice and share their experiences. nopCommerce core development team provides [professional support](https://www.nopcommerce.com/nopcommerce-premium-support-services?utm_source=github&utm_medium=referral&utm_campaign=premium_support&utm_content=text) within 24 hours.
+### Movie Night bundle
 
+The bundle presents its products and combined price, with an action to add the selection to the cart.
 
-## Store demo ##
+![Movie Night snack bundle on a product page](project-docs/screenshots/movie-night-bundle.jpg)
 
-Evaluate the functionality and convenience of nopCommerce as a customer and store owner.
+### Snack Buddy
 
-Front End | Admin area
-----|------
-[![ScreenShot](https://www.nopcommerce.com/images/github/public-demo.png#v1)](https://demo.nopcommerce.com?utm_source=github&utm_medium=referral&utm_campaign=demo_store&utm_content=button) | [![ScreenShot](https://www.nopcommerce.com/images/github/admin-demo.png#v1)](https://admin-demo.nopcommerce.com/admin?utm_source=github&utm_medium=referral&utm_campaign=demo_store&utm_content=button)
+The storefront includes a chat assistant to help customers explore the store.
 
+![Snack Buddy chat window on the Yumtrip storefront](project-docs/screenshots/chat-open.jpg)
 
-### nopCommerce resources ###
+## Technology
 
-nopCommerce official site: [https://www.nopcommerce.com](https://www.nopcommerce.com/?utm_source=github&utm_medium=referral&utm_campaign=homepage&utm_content=links)
+| Area | Technology |
+| --- | --- |
+| E-commerce platform | nopCommerce 5.00.2 |
+| Application runtime | .NET 10 |
+| Backend | C# and ASP.NET Core MVC |
+| Views and styling | Razor, HTML, CSS, and JavaScript |
+| Storefront | Custom Yumtrip theme |
+| Custom plugins | Snack Finder, Saved Mixes, and Invite Friends |
+| Chat assistant | Asyntai integration |
+| Payment integration | PayPal Commerce in Sandbox mode for development |
 
-* [Demo store](https://www.nopcommerce.com/demo?utm_source=github&utm_medium=referral&utm_campaign=demo_store&utm_content=links)
-* [Download nopCommerce](https://www.nopcommerce.com/download-nopcommerce?utm_source=github&utm_medium=referral&utm_campaign=download_nop&utm_content=links)
-* [Online course for developers](https://nopcommerce.com/training?utm_source=github&utm_medium=referral&utm_campaign=course&utm_content=links)
-* [Feature list](https://www.nopcommerce.com/features?utm_source=github&utm_medium=referral&utm_campaign=features&utm_content=links)
-* [Web API plugin](https://www.nopcommerce.com/web-api?utm_source=github&utm_medium=referral&utm_campaign=WebAPI&utm_content=links)
-* [nopCommerce documentation](https://docs.nopcommerce.com?utm_source=github&utm_medium=referral&utm_campaign=documentation&utm_content=links)
-* [Community forums](https://www.nopcommerce.com/boards?utm_source=github&utm_medium=referral&utm_campaign=forum&utm_content=links)
-* [Premium support services](https://www.nopcommerce.com/nopcommerce-premium-support-services?utm_source=github&utm_medium=referral&utm_campaign=premium_support&utm_content=links)
-* [Certified developer program](https://www.nopcommerce.com/certified-developer-program?utm_source=github&utm_medium=referral&utm_campaign=certified_developer&utm_content=links)
-* [nopCommerce partners](https://www.nopcommerce.com/partners?utm_source=github&utm_medium=referral&utm_campaign=solution_partners&utm_content=links)
+## Project structure
 
-nopCommerce YouTube: [The Architecture behind the nopCommerce eCommerce Platform](https://www.youtube.com/watch?v=6gLbizzSA9o&list=PLnL_aDfmRHwtJmzeA7SxrpH3-XDY2ue0a)
+```text
+src/
+  NopCommerce.sln
+  Libraries/                         Core platform and application services
+  Plugins/
+    Nop.Plugin.Widgets.SnackFinder/   Taste, region, and price recommendations
+    Nop.Plugin.Widgets.SavedMixes/    Named snack selections
+    Nop.Plugin.Misc.InviteFriends/    Referral links and reward points
+    Nop.Plugin.Payments.PayPalCommerce/
+  Presentation/
+    Nop.Web/
+      Themes/Yumtrip/                Storefront views, styles, and artwork
+project-docs/
+  screenshots/                       Website screenshots used in this README
+  paypal-sandbox-guide.md
+  category-country-filter.md
+```
 
+## Run locally
 
-### Earn with nopCommerce ###
+1. Install the .NET SDK version selected by `global.json` and prepare a database supported by nopCommerce.
+2. From the repository root, restore packages and start the web application:
 
-60,000 stores worldwide are powered by nopCommerce, and 10,000 new stores open every year. nopCommerce [solution partners’ directory](https://www.nopcommerce.com/partners?utm_source=github&utm_medium=referral&utm_campaign=solution_partners&utm_content=text_become_partner) gets 80,000+ page views per year from store owners who are looking for a partner to build a store from scratch, migrate from another platform, or improve and customize an existing store.
+   ```powershell
+   dotnet restore src/Presentation/Nop.Web/Nop.Web.csproj
+   dotnet run --project src/Presentation/Nop.Web/Nop.Web.csproj
+   ```
 
-Become a solution partner of nopCommerce and get new clients – [learn more](https://www.nopcommerce.com/become-partner?utm_source=github&utm_medium=referral&utm_campaign=become-partner&utm_content=learn_more).
+3. Open the local URL shown by the application. On a new installation, complete the nopCommerce database and administrator setup.
+4. Build and install the required custom plugins, select the Yumtrip theme, and configure the store's products, languages, currencies, and integrations.
 
-Create a new graphical theme or develop a new plugin or integration and sell it on the nopCommerce [Marketplace](https://www.nopcommerce.com/marketplace?utm_source=github&utm_medium=referral&utm_campaign=marketplace&utm_content=text_sell_on_marketplace).
+Store content and admin settings live in the database. A fresh installation needs the catalogue and configuration in addition to the source code. Custom plugins must be built and installed before their features are available.
 
+## Integration notes
 
-### Contribute ###
+- **Payments:** use PayPal Sandbox accounts for development. Sandbox transactions do not represent live payments. See the [PayPal Sandbox guide](project-docs/paypal-sandbox-guide.md).
+- **Gift card email:** automatic delivery requires a working email provider, an active notification template, and the configured order-completion workflow. Local hosting alone does not prevent outgoing email.
+- **Referral links:** a `localhost` link works only on the device opening it. Testing invitations on another device requires a reachable store URL.
+- **Delivery:** shipping fees and shipment management do not automatically book a courier. Actual delivery arrangements or a carrier integration must be configured separately.
+- **Credentials:** enter private integration credentials through the appropriate secure configuration or admin settings, and keep them out of screenshots and version control.
 
-As a free and open-source project, we are very grateful to everyone who helps us to develop nopCommerce. Please find more details about the options and bonuses for contributors at [contribute page](https://www.nopcommerce.com/contribute?utm_source=github&utm_medium=referral&utm_campaign=contribute&utm_content=text).
+## Screenshots
+
+The images above use files already stored in `project-docs/screenshots/`. Keep this folder with the README when publishing the repository. To show newer screenshots, replace those files or update the image paths.
+
+## Credits and license
+
+Yumtrip builds on [nopCommerce](https://www.nopcommerce.com/). See [LICENSE.md](LICENSE.md) for the platform's licensing terms. Third-party plugins and services retain their own terms.
